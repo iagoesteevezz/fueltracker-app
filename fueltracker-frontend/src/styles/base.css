@@ -70,7 +70,8 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 /* Las tildes en mayúscula necesitan ese interlineado: con menos, chocan con la línea de arriba. */
 .title { font: 400 clamp(3.5rem, 9.6vw, 10rem)/1.13 var(--display); letter-spacing: -.015em; text-transform: uppercase; }
 .heading { font: 400 2.25rem/1.15 var(--display); text-transform: uppercase; }
-.logo { font: 400 1.5rem/1 var(--display); text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.logo { display: inline-flex; flex: none; padding-block: .5rem; margin-block: -.5rem; }
+.logo svg { display: block; width: auto; height: 1.3rem; }
 .icon { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: miter; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

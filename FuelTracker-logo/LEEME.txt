@@ -1,0 +1,18 @@
+FUELTRACKER · PROPUESTA DE LOGO
+
+Un indicador de combustible inspirado en el cuadro del coche. El amarillo (#F2F200), el blanco cálido (#F1F3EF), el verde casi negro (#001514) y la tipografía Anton salen de la propia web.
+
+ARCHIVOS
+• fueltracker-fondo-oscuro.svg: indicador amarillo y texto claro. Es el de la portada.
+• fueltracker-fondo-claro.svg: versión de un solo color para el tema claro.
+• fueltracker-icono.svg: símbolo solo, con fondo transparente.
+• fueltracker-favicon.svg: icono de pestaña, con fondo verde oscuro. Incluye PNG de 16 y 32 px.
+• Los PNG del logo completo tienen fondo transparente y miden 1416 × 320 px.
+
+Los SVG son vectoriales y las letras están convertidas en trazados, así que no necesitan cargar ninguna fuente. En la maqueta de portada el logo mide 33 px de alto, incluido el margen del SVG. Si el logo es el enlace a inicio, usa «FuelTracker, inicio» como nombre accesible del enlace.
+
+VISTAS PREVIAS
+Capturas de cómo quedaría la marca en la portada de escritorio y móvil. Son montajes sobre la página, no cambios publicados. El garaje y sus modelos 3D pertenecen al proyecto; autoría y licencias en CREDITS.md del repositorio de FuelTracker. Tipografía Anton (SIL Open Font License 1.1).
+
+Web: https://iagoestevez.com/fueltracker-app/
+Repositorio: https://github.com/iagoesteevezz/fueltracker-app

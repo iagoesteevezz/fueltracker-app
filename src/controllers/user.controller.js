@@ -3,10 +3,7 @@ const jwt = require('jsonwebtoken');
 const { jwtSecret } = require('../config');
 const { HttpError } = require('../lib/http');
 const userModel = require('../models/user.model');
-const correo = require('../services/mail.service');
-const {
-  exigirContrasena, contrasenaIncorrecta, crearRecuperacion, leerRecuperacion, enlaceCaducado,
-} = require('../services/password.service');
+const { exigirContrasena, contrasenaIncorrecta } = require('../services/password.service');
 
 // Se compara aunque el email no exista, para que el tiempo de respuesta no revele qué cuentas hay.
 const HASH_FALSO = bcrypt.hashSync('cuenta-inexistente', 10);
@@ -38,25 +35,6 @@ const login = async (req, res) => {
   const usuario = await userModel.obtenerPorEmail(req.datos.email);
   const correcta = await bcrypt.compare(req.datos.password, usuario?.password_hash ?? HASH_FALSO);
   if (!usuario || !correcta) throw new HttpError(401, 'Email o contraseña incorrectos');
-  responderSesion(res, 200, usuario);
-};
-
-const mandarRecuperacion = async (email) => {
-  const usuario = await userModel.obtenerPorEmail(email);
-  if (usuario) await correo.enviarRecuperacion(usuario.email, crearRecuperacion(usuario));
-};
-
-// Responde lo mismo y al momento exista o no la cuenta: si no, se podría averiguar quién está registrado.
-const pedirRecuperacion = async (req, res) => {
-  if (!correo.disponible()) throw new HttpError(503, 'Ahora mismo no se puede recuperar la contraseña. Escríbenos desde Contacto');
-  mandarRecuperacion(req.datos.email).catch((e) => console.error('[correo] No se pudo enviar:', e.code || '', e.message));
-  res.json({ success: true, data: {} });
-};
-
-const restablecerContrasena = async (req, res) => {
-  const { id, password_hash: hash } = await leerRecuperacion(req.datos.token);
-  const usuario = await userModel.actualizarContrasena(id, hash, req.datos.new_password);
-  if (!usuario) throw enlaceCaducado();
   responderSesion(res, 200, usuario);
 };
 
@@ -106,5 +84,5 @@ const eliminarCuenta = async (req, res) => {
 };
 
 module.exports = {
-  registrar, login, pedirRecuperacion, restablecerContrasena, obtenerPerfil, actualizarPerfil, cambiarEmail, cambiarContrasena, cerrarOtrasSesiones, eliminarCuenta,
+  registrar, login, obtenerPerfil, actualizarPerfil, cambiarEmail, cambiarContrasena, cerrarOtrasSesiones, eliminarCuenta,
 };

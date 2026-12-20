@@ -1,8 +1,10 @@
-const { rateLimit } = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
+const { ipHeader } = require('../config');
 
 const comun = {
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: (req) => ipKeyGenerator((ipHeader && req.get(ipHeader)) || req.ip),
   message: { success: false, message: 'Demasiados intentos. Espera unos minutos y vuelve a probar' },
 };
 
@@ -23,11 +25,4 @@ const limiteContrasena = rateLimit({
   requestWasSuccessful: (req, res) => res.statusCode !== 403,
 });
 
-// Recuperar la contraseña manda correos: se frena por IP y por destinatario.
-const limiteOlvido = rateLimit({ ...comun, windowMs: 60 * 60 * 1000, limit: 20 });
-const limiteOlvidoEmail = rateLimit({
-  ...comun, windowMs: 60 * 60 * 1000, limit: 3, keyGenerator: (req) => `email:${req.datos.email}`,
-});
-const limiteRestablecer = rateLimit({ ...comun, windowMs: 15 * 60 * 1000, limit: 20, skipSuccessfulRequests: true });
-
-module.exports = { limiteLogin, limiteAltas, limiteContrasena, limiteOlvido, limiteOlvidoEmail, limiteRestablecer };
+module.exports = { limiteLogin, limiteAltas, limiteContrasena };

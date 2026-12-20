@@ -41,9 +41,15 @@ export const session = {
 
 /** La sesión caducó a mitad de uso: main.ts escucha esto y vuelve a la portada. */
 export const EXPIRED = 'fueltracker:expired';
+/** El servidor gratuito duerme si nadie lo usa: main.ts avisa de la espera. */
+export const WAKING = 'fueltracker:waking';
+
+/** Lo despierta al abrir la web, para que esté listo cuando haga falta. */
+export const wake = (): void => { if (SERVER) void fetch(`${SERVER}/health`, { mode: 'no-cors' }).catch(() => {}); };
 
 async function request<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   const token = session.token;
+  const slow = SERVER ? setTimeout(() => { if (!signal?.aborted) dispatchEvent(new Event(WAKING)); }, 5000) : undefined;
   let res: Response;
   try {
     res = await fetch(`${SERVER}/api/v1${path}`, {
@@ -58,6 +64,8 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
   } catch (e) {
     if (signal?.aborted) throw e;
     throw new Error('No hay conexión con el servidor. Comprueba tu red y prueba otra vez');
+  } finally {
+    clearTimeout(slow);
   }
   if (res.status === 204) return undefined as T;
   const json = await res.json().catch(() => null);
@@ -73,8 +81,6 @@ const data = async <T>(p: Promise<{ data: T }>): Promise<T> => (await p).data;
 export const api = {
   register: (b: { username: string; email: string; password: string }) => data<Session>(request('POST', '/auth/register', b)),
   login: (b: { email: string; password: string }) => data<Session>(request('POST', '/auth/login', b)),
-  forgot: (email: string) => request<void>('POST', '/auth/forgot', { email }),
-  reset: (token: string, new_password: string) => data<Session>(request('POST', '/auth/reset', { token, new_password })),
   me: () => data<{ user: User }>(request('GET', '/auth/me')),
   updateProfile: (b: { username?: string; monthly_budget?: number | null }) => data<{ user: User }>(request('PATCH', '/auth/me', b)),
   changeEmail: (email: string, password: string) => data<{ user: User }>(request('PUT', '/auth/email', { email, password })),

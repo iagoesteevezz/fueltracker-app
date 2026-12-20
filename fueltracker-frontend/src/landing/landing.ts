@@ -2,6 +2,7 @@ import '../styles/landing.css';
 import { MODELS } from '../data/models';
 import { siteFooter } from '../lib/footer';
 import { $, html, mount } from '../lib/html';
+import { logo } from '../lib/logo';
 import { icon } from '../lib/icons';
 import { reveal } from '../lib/motion';
 import { mountAuth } from './auth';
@@ -16,7 +17,7 @@ export function mountLanding(root: HTMLElement, onSession: () => void): () => vo
   document.documentElement.dataset.theme = 'dark';
   mount(root, html`
     <header class="masthead">
-      <a class="logo" href="${import.meta.env.BASE_URL}" aria-label="FuelTracker, inicio">FuelTracker</a>
+      ${logo(import.meta.env.BASE_URL)}
       <nav aria-label="Portada">
         <a href="#calculadora">Calcular</a>
         <a href="#panel">Panel</a>
@@ -72,11 +73,6 @@ export function mountLanding(root: HTMLElement, onSession: () => void): () => vo
 
   // «Cuenta», desde las páginas de ayuda o privacidad: primero hay que entrar.
   if (location.hash === '#/cuenta') auth.open('login');
-  if (location.hash.startsWith('#/restablecer')) {
-    const token = new URLSearchParams(location.hash.split('?')[1]).get('token') ?? '';
-    history.replaceState(null, '', location.pathname); // que el enlace no quede en el historial
-    auth.open('reset', token);
-  }
 
   mountCalculator($('#calculadora', root));
   const stopPrices = mountPrices($('#precios', root));

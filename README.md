@@ -21,10 +21,12 @@ npm run build
 npm start           # la API sirve también la web ya compilada
 ```
 
-Al subir a `main`, GitHub compila la web y la publica en https://iagoestevez.com/fueltracker-app/. GitHub Pages no ejecuta la API, que necesita su propio servidor:
+Al subir a `main`, GitHub compila la web y la publica en https://iagoestevez.com/fueltracker-app/. GitHub Pages no ejecuta la API, que va en Render:
 
-- En GitHub, crea la variable de Actions `API_URL` con la dirección de la API y vuelve a lanzar la publicación.
-- En el servidor de la API, además de lo de `.env`: `APP_URL=https://iagoestevez.com/fueltracker-app`, `CORS_ORIGIN=https://iagoestevez.com` y `TRUST_PROXY=1`.
+1. En Render, **New > Blueprint** y elige este repositorio. `render.yaml` trae la configuración; solo pide `DATABASE_URL`.
+2. En GitHub, crea la variable de Actions `API_URL` con la dirección que da Render y vuelve a lanzar la publicación.
+
+El plan gratuito de Render duerme la API tras 15 minutos sin visitas y tarda cerca de un minuto en despertarla. Las migraciones se aplican desde tu ordenador, antes de subir.
 
 ## API de cuenta
 
@@ -32,8 +34,6 @@ Todo cuelga de `/api/v1` y pide `Authorization: Bearer <token>`. Si la contrase�
 
 | Ruta | Cuerpo | Qué hace |
 | --- | --- | --- |
-| `POST /auth/forgot` | `email` | Envía un enlace para cambiar la contraseña. Responde igual exista o no la cuenta |
-| `POST /auth/reset` | `token`, `new_password` | Cambia la contraseña con ese enlace (un solo uso, 30 minutos), cierra las sesiones y devuelve un token |
 | `GET /auth/me` | | Datos de la cuenta |
 | `PATCH /auth/me` | `username`, `monthly_budget` | Cambia el nombre o el presupuesto mensual (`null` lo quita) |
 | `PUT /auth/email` | `email`, `password` | Cambia el email |

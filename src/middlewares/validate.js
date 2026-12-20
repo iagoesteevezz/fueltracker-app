@@ -135,14 +135,6 @@ const validarCambioContrasena = validar((b, errors) => {
   return { password, new_password: nueva };
 });
 
-const validarOlvido = validar((b, errors) => ({ email: emailNuevo(b, errors) }));
-
-const validarRestablecer = validar((b, errors) => ({
-  token: typeof b.token === 'string' ? b.token : '',
-  new_password: contrasenaNueva(b.new_password, 'La contraseña', errors),
-}));
-
 module.exports = {
   validarRepostaje, validarCoche, validarRegistro, validarLogin, validarPerfil, validarContrasena, validarEmail, validarCambioContrasena,
-  validarOlvido, validarRestablecer,
 };

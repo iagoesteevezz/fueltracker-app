@@ -44,7 +44,7 @@ export const PAGES: Record<string, SafeHtml> = {
     ${ask('¿Por qué no veo mis favoritas en otro dispositivo?', html`<p>Las favoritas se guardan en el navegador donde las marcas, no en tu cuenta.</p>`)}
     <h2>Cuenta</h2>
     ${ask('¿Cómo cambio mi contraseña o mi email?', html`<p>Desde <a href="#/cuenta">Cuenta</a>, con la sesión iniciada. Te pedirá la contraseña actual.</p>`)}
-    ${ask('He olvidado la contraseña', html`<p>En la pantalla de entrar, pulsa «He olvidado la contraseña». Te llegará un correo con un enlace que sirve una sola vez y caduca en 30 minutos. Si no aparece, mira en spam.</p>`)}
+    ${ask('He olvidado la contraseña', html`<p>Todavía no se puede recuperar. Si tienes la sesión abierta en algún dispositivo, descarga tu historial desde <a href="#/cuenta">Cuenta</a>. Para cambiar la contraseña hace falta la actual.</p>`)}
     ${ask('¿Cómo descargo o borro mis datos?', html`<p>En <a href="#/cuenta">Cuenta</a> puedes descargarlos y también eliminar la cuenta con todo lo que contiene.</p>`)}
     <p class="info__after">¿No está tu duda? <a href="#/contacto">Escribe</a>.</p>`,
 
@@ -75,10 +75,11 @@ export const PAGES: Record<string, SafeHtml> = {
     <h2>Quién más interviene</h2>
     <dl class="info__list">
       <div><dt>Supabase</dt><dd>Aloja la base de datos, en Londres (Reino Unido). ${out('https://supabase.com/privacy', 'Su política')}</dd></div>
-      <div><dt>Gmail</dt><dd>Envía el correo para cambiar la contraseña, solo si lo pides. Google recibe tu email y el mensaje. ${out('https://policies.google.com/privacy', 'Su política')}</dd></div>
+      <div><dt>Render</dt><dd>Aloja el servidor, en Fráncfort (Alemania). Por él pasa todo lo que envías, y recibe tu dirección IP. ${out('https://render.com/privacy', 'Su política')}</dd></div>
+      <div><dt>GitHub</dt><dd>Aloja las páginas de la web y recibe tu dirección IP al abrirlas. ${out('https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement', 'Su política')}</dd></div>
       <div><dt>OpenStreetMap</dt><dd>Sirve el mapa. Al abrir Gasolineras, tu navegador le pide las imágenes y recibe tu dirección IP y la zona que miras. ${out('https://osmfoundation.org/wiki/Privacy_Policy', 'Su política')}</dd></div>
     </dl>
-    <p>Para frenar abusos, el servidor cuenta durante un rato los intentos de acceso de cada dirección IP y los correos pedidos para cada email. Esa cuenta no pasa a la base de datos.</p>
+    <p>Para frenar abusos, el servidor cuenta durante un rato los intentos de acceso de cada dirección IP. Esa cuenta no pasa a la base de datos.</p>
     <h2>Cuánto tiempo</h2>
     <p>Mientras tengas la cuenta. Al eliminarla se borran también los coches y los repostajes.</p>
     <h2>Tus derechos</h2>

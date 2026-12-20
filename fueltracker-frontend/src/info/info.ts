@@ -1,6 +1,7 @@
 import '../styles/info.css';
 import { siteFooter } from '../lib/footer';
 import { $, html, mount } from '../lib/html';
+import { logo } from '../lib/logo';
 import { PAGES } from './pages';
 import { INFO } from './routes';
 
@@ -11,7 +12,7 @@ export function mountInfo(root: HTMLElement, path: string, back: string, focus: 
   mount(root, html`
     <a class="skip" href="#info">Ir al contenido</a>
     <header class="info-bar">
-      <a class="logo" href="#/" aria-label="FuelTracker, inicio">FuelTracker</a>
+      ${logo('#/')}
       <a class="button button--quiet" href="${back}">Volver</a>
     </header>
     <div class="info">

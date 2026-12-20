@@ -1,5 +1,6 @@
 import '../styles/app.css';
 import { $, html, mount } from '../lib/html';
+import { logo } from '../lib/logo';
 import { icon } from '../lib/icons';
 import { siteFooter } from '../lib/footer';
 import { applyTheme, saveTheme, watchTheme } from '../lib/theme';
@@ -40,7 +41,7 @@ export function mountApp(root: HTMLElement, onLogout: () => void): () => void {
     <a class="skip" href="#view">Ir al contenido</a>
     <header class="topbar">
       <i class="topbar__glass" data-glass="5"></i>
-      <a class="logo" href="#/">FuelTracker</a>
+      ${logo('#/')}
       <nav class="tabs" aria-label="Principal">
         <i class="tabs__glass" data-glass="5"></i>
         ${TABS.map((path) => html`<a href="${path}">${ROUTES[path].label}</a>`)}

@@ -25,7 +25,6 @@ const emailDeOtro = async (email, id) =>
 
 const obtenerPorId = (id) => una(`SELECT ${COLUMNAS} FROM users WHERE id = $1`, [id]);
 
-const obtenerConHash = (id) => una(`SELECT ${COLUMNAS}, password_hash FROM users WHERE id = $1`, [id]);
 
 const obtenerVersion = async (id) =>
   (await una('SELECT token_version FROM users WHERE id = $1', [id]))?.token_version ?? null;
@@ -65,6 +64,6 @@ const cerrarSesiones = (id, version) =>
   );
 
 module.exports = {
-  crear, obtenerPorEmail, emailDeOtro, obtenerPorId, obtenerConHash, obtenerVersion, obtenerHash,
+  crear, obtenerPorEmail, emailDeOtro, obtenerPorId, obtenerVersion, obtenerHash,
   actualizarPerfil, actualizarEmail, actualizarContrasena, eliminar, cerrarSesiones,
 };

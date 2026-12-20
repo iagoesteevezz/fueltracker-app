@@ -4,3 +4,4 @@ node_modules/
 .claude
 .data/
 fueltracker-frontend/dist/
+skills-lock.json

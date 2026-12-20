@@ -48,7 +48,7 @@ main { position: relative; }
 .auth h2 { font: 400 clamp(3rem, 8vw, 4.25rem)/1.13 var(--display); text-transform: uppercase; margin-bottom: .5rem; }
 .auth .button { margin-top: .5rem; }
 .auth__close { position: absolute; top: 1rem; right: 1rem; color: var(--ink); }
-.auth__swap { display: grid; justify-items: center; }
+.auth__swap { text-align: center; }
 
 .sheet { position: relative; z-index: 1; background: var(--bg); text-align: center; }
 .sheet > section { padding: clamp(6rem, 20vh, 12rem) var(--gutter); }
