@@ -8,6 +8,7 @@ const router = Router();
 router.use(autenticar);
 router.get('/', asyncHandler(c.obtenerCoches));
 router.post('/', validarCoche, asyncHandler(c.crearCoche));
+router.put('/:id', validarCoche, asyncHandler(c.actualizarCoche));
 router.delete('/:id', asyncHandler(c.eliminarCoche));
 
 module.exports = router;

@@ -48,7 +48,7 @@ main { position: relative; }
 .auth h2 { font: 400 clamp(3rem, 8vw, 4.25rem)/1.13 var(--display); text-transform: uppercase; margin-bottom: .5rem; }
 .auth .button { margin-top: .5rem; }
 .auth__close { position: absolute; top: 1rem; right: 1rem; color: var(--ink); }
-.auth__swap { text-align: center; }
+.auth__swap { display: grid; justify-items: center; }
 
 .sheet { position: relative; z-index: 1; background: var(--bg); text-align: center; }
 .sheet > section { padding: clamp(6rem, 20vh, 12rem) var(--gutter); }
@@ -106,7 +106,8 @@ main { position: relative; }
 }
 .closing > img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; mask: linear-gradient(transparent, #000 35%); }
 .closing::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent 40%, rgb(0 14 13 / .94) 92%); }
-.colophon { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 3rem; width: 100%; margin-top: 3rem; color: #b9c6c3; font-size: .875rem; text-align: left; }
+.colophon { width: 100%; margin-top: 3rem; color: #b9c6c3; font-size: .875rem; }
+main + .footer { position: relative; z-index: 1; }
 
 @media (max-aspect-ratio: 1/1) {
   .hero__stage::after { background: linear-gradient(rgb(0 12 12 / .6), transparent 7rem), linear-gradient(transparent 55%, rgb(0 14 13 / .85) 78%); }
@@ -129,5 +130,4 @@ main { position: relative; }
   .glance__right { grid-column: 2; }
   .prices__board div { flex-direction: column; }
   .prices__board b { line-height: 1.25; }
-  .colophon { padding-top: 1rem; }
 }

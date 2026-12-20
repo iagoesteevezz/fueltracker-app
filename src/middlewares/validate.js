@@ -72,16 +72,31 @@ const validarCoche = validar((b, errors) => {
 
 const nombreUsuario = (b, errors) => texto(b.username, 'El nombre', { min: 2, max: 50 }, errors);
 
-const validarRegistro = validar((b, errors) => {
-  const username = nombreUsuario(b, errors);
+const emailNuevo = (b, errors) => {
   const email = texto(b.email, 'El email', { max: 100 }, errors).toLowerCase();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('El email no es válido');
-  const password = typeof b.password === 'string' ? b.password : '';
-  if (password.length < 8) errors.push('La contraseña debe tener al menos 8 caracteres');
+  return email;
+};
+
+const contrasenaNueva = (v, nombre, errors) => {
+  const s = typeof v === 'string' ? v : '';
+  if (s.length < 8) errors.push(`${nombre} debe tener al menos 8 caracteres`);
   // bcrypt ignora todo lo que pase de 72 bytes.
-  else if (Buffer.byteLength(password) > 72) errors.push('La contraseña es demasiado larga');
-  return { username, email, password };
-});
+  else if (Buffer.byteLength(s) > 72) errors.push(`${nombre} es demasiado larga`);
+  return s;
+};
+
+const contrasenaActual = (b, errors) => {
+  const s = typeof b.password === 'string' ? b.password : '';
+  if (!s) errors.push('Escribe tu contraseña actual');
+  return s;
+};
+
+const validarRegistro = validar((b, errors) => ({
+  username: nombreUsuario(b, errors),
+  email: emailNuevo(b, errors),
+  password: contrasenaNueva(b.password, 'La contraseña', errors),
+}));
 
 const validarLogin = validar((b, errors) => {
   const email = typeof b.email === 'string' ? b.email.trim() : '';
@@ -90,6 +105,44 @@ const validarLogin = validar((b, errors) => {
   return { email, password };
 });
 
-const validarPerfil = validar((b, errors) => ({ username: nombreUsuario(b, errors) }));
+// null o vacío quita el presupuesto.
+const presupuesto = (v, errors) => {
+  if (vacio(v)) return null;
+  const n = typeof v === 'boolean' ? NaN : Number(v);
+  if (!Number.isFinite(n)) errors.push('El presupuesto no es válido');
+  else if (n < 0.01) errors.push('El presupuesto tiene que ser mayor que 0');
+  else if (n > 99999) errors.push('El presupuesto no puede superar 99999 €');
+  return n;
+};
 
-module.exports = { validarRepostaje, validarCoche, validarRegistro, validarLogin, validarPerfil };
+// Solo lleva los campos que se quieren cambiar.
+const validarPerfil = validar((b, errors) => {
+  const datos = {};
+  if (b.username !== undefined) datos.username = nombreUsuario(b, errors);
+  if (b.monthly_budget !== undefined) datos.monthly_budget = presupuesto(b.monthly_budget, errors);
+  if (!Object.keys(datos).length) errors.push('No hay nada que cambiar');
+  return datos;
+});
+
+const validarContrasena = validar((b, errors) => ({ password: contrasenaActual(b, errors) }));
+
+const validarEmail = validar((b, errors) => ({ email: emailNuevo(b, errors), password: contrasenaActual(b, errors) }));
+
+const validarCambioContrasena = validar((b, errors) => {
+  const password = contrasenaActual(b, errors);
+  const nueva = contrasenaNueva(b.new_password, 'La contraseña nueva', errors);
+  if (!errors.length && nueva === password) errors.push('La contraseña nueva tiene que ser distinta de la actual');
+  return { password, new_password: nueva };
+});
+
+const validarOlvido = validar((b, errors) => ({ email: emailNuevo(b, errors) }));
+
+const validarRestablecer = validar((b, errors) => ({
+  token: typeof b.token === 'string' ? b.token : '',
+  new_password: contrasenaNueva(b.new_password, 'La contraseña', errors),
+}));
+
+module.exports = {
+  validarRepostaje, validarCoche, validarRegistro, validarLogin, validarPerfil, validarContrasena, validarEmail, validarCambioContrasena,
+  validarOlvido, validarRestablecer,
+};

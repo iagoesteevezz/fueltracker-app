@@ -1,4 +1,7 @@
-export interface User { id: number; username: string; email: string }
+export interface User {
+  id: number; username: string; email: string;
+  created_at: string | null; password_changed_at: string | null; monthly_budget: number | null;
+}
 export interface CarRecord { id: number; brand: string; model: string; year: number }
 export interface Refuel {
   id: number;
@@ -27,6 +30,8 @@ export interface Stations { data: Station[]; updatedAt: string }
 interface Session { token: string; user: User }
 
 const TOKEN = 'token';
+/** Vacío si la API sirve también la web. En GitHub Pages, la dirección de la API. */
+const SERVER = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
 
 export const session = {
   get token(): string | null { return localStorage.getItem(TOKEN); },
@@ -41,7 +46,7 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
   const token = session.token;
   let res: Response;
   try {
-    res = await fetch(`/api/v1${path}`, {
+    res = await fetch(`${SERVER}/api/v1${path}`, {
       method,
       signal,
       headers: {
@@ -68,14 +73,22 @@ const data = async <T>(p: Promise<{ data: T }>): Promise<T> => (await p).data;
 export const api = {
   register: (b: { username: string; email: string; password: string }) => data<Session>(request('POST', '/auth/register', b)),
   login: (b: { email: string; password: string }) => data<Session>(request('POST', '/auth/login', b)),
+  forgot: (email: string) => request<void>('POST', '/auth/forgot', { email }),
+  reset: (token: string, new_password: string) => data<Session>(request('POST', '/auth/reset', { token, new_password })),
   me: () => data<{ user: User }>(request('GET', '/auth/me')),
-  rename: (username: string) => data<{ user: User }>(request('PATCH', '/auth/me', { username })),
+  updateProfile: (b: { username?: string; monthly_budget?: number | null }) => data<{ user: User }>(request('PATCH', '/auth/me', b)),
+  changeEmail: (email: string, password: string) => data<{ user: User }>(request('PUT', '/auth/email', { email, password })),
+  changePassword: (password: string, new_password: string) => data<Session>(request('PUT', '/auth/password', { password, new_password })),
+  closeSessions: () => data<{ token: string }>(request('POST', '/auth/sessions/close')),
+  removeAccount: (password: string) => request<void>('DELETE', '/auth/me', { password }),
   cars: () => data<CarRecord[]>(request('GET', '/cars')),
   addCar: (b: Omit<CarRecord, 'id'>) => data<CarRecord>(request('POST', '/cars', b)),
+  updateCar: (id: number, b: Omit<CarRecord, 'id'>) => data<CarRecord>(request('PUT', `/cars/${id}`, b)),
   removeCar: (id: number) => request<void>('DELETE', `/cars/${id}`),
   refuels: () => data<Refuel[]>(request('GET', '/refuels')),
   addRefuel: (b: RefuelInput) => data<Refuel>(request('POST', '/refuels', b)),
   updateRefuel: (id: number, b: RefuelInput) => data<Refuel>(request('PUT', `/refuels/${id}`, b)),
+  clearRefuels: (password: string) => request<void>('DELETE', '/refuels', { password }),
   removeRefuel: (id: number) => request<void>('DELETE', `/refuels/${id}`),
   stationsNear: (lat: number, lon: number, radius: number, signal?: AbortSignal) =>
     request<Stations>('GET', `/stations?lat=${lat}&lon=${lon}&radius=${radius}`, undefined, signal),

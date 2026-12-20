@@ -21,7 +21,7 @@ export function startFilm(stage: HTMLElement, button: HTMLButtonElement): () => 
   };
   const play = () => {
     // Tras un fallo de red hay que volver a poner la dirección para que lo intente de nuevo.
-    if (!video.src || video.error) video.src = TALL.matches ? '/video/garaje-vertical.mp4' : '/video/garaje.mp4';
+    if (!video.src || video.error) video.src = `${import.meta.env.BASE_URL}video/${TALL.matches ? 'garaje-vertical' : 'garaje'}.mp4`;
     // Si el móvil no deja arrancarlo solo (ahorro de batería), queda la imagen y el botón.
     video.play().catch(label);
   };

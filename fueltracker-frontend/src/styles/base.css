@@ -143,13 +143,19 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
   background-color: transparent; color: var(--ink); caret-color: var(--mark); font-size: 1.125rem; transition: border-color var(--quick), box-shadow var(--quick);
 }
 .field input::placeholder { color: var(--muted); opacity: 1; }
-.field input:focus-visible, .field select:focus-visible { outline: none; border-color: var(--mark); box-shadow: 0 1px 0 var(--mark); }
+.field input:focus-visible, .field select:is(:focus-visible, [aria-expanded='true']) { outline: none; border-color: var(--mark); box-shadow: 0 1px 0 var(--mark); }
 .field input:autofill { -webkit-text-fill-color: var(--ink); transition: background-color 99999s; }
 select option { background: var(--panel); color: var(--ink); font: 400 1rem 'Host Grotesk Variable', sans-serif; text-transform: none; }
-select {
-  appearance: none; padding-right: 1.5rem !important; text-overflow: ellipsis; cursor: pointer;
-  background: no-repeat right .2rem center / .7rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23768a86' stroke-width='2'%3E%3Cpath d='m1 1.500 5 5 5-5'/%3E%3C/svg%3E");
+/* En el campo con sugerencias la flecha es una pista: se sigue pudiendo escribir. */
+select, .field input[role='combobox'] {
+  appearance: none; padding-right: 1.5rem !important; text-overflow: ellipsis;
+  background: transparent no-repeat right .2rem center / .7rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23768a86' stroke-width='2'%3E%3Cpath d='m1 1.500 5 5 5-5'/%3E%3C/svg%3E");
 }
+select { cursor: pointer; }
+/* El calendario y la barra, con el mismo trazo que el resto. */
+input[type='date'] { accent-color: var(--mark); }
+input[type='date']::-webkit-calendar-picker-indicator { margin-right: .1rem; opacity: .6; cursor: pointer; }
+input[type='date']::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 .field__box { position: relative; display: block; }
 .field__box i { position: absolute; right: .1rem; top: 50%; translate: 0 -50%; font-style: normal; color: var(--muted); pointer-events: none; }
 .field--unit input { padding-right: 2rem; font-variant-numeric: tabular-nums; }

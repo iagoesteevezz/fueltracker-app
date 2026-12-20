@@ -1,0 +1,13 @@
+.footer { padding: clamp(3rem, 9vh, 5.5rem) var(--gutter) 1.5rem; border-top: 1px solid var(--line); background: var(--bg); color: var(--ink); text-align: left; }
+.footer__main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 2.5rem 4rem; }
+.footer__brand { max-width: 8ch; font: 400 clamp(2.25rem, 4.4vw, 4.25rem)/1.13 var(--display); text-transform: uppercase; }
+.footer__links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.footer h2 { margin-bottom: .35rem; color: var(--muted); font: 400 .875rem/1.5 'Host Grotesk Variable', sans-serif; }
+.footer li a { display: inline-block; padding: .45rem 0; text-decoration: none; }
+.footer a:hover { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 2px; }
+.footer__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 2rem; margin-top: clamp(2.5rem, 8vh, 5rem); padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
+@media (max-width: 46rem) {
+  .footer__main { grid-template-columns: minmax(0, 1fr); }
+  .footer__brand { max-width: none; }
+  .footer__links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

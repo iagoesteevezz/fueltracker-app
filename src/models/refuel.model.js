@@ -40,4 +40,6 @@ const actualizar = async (id, datos, userId) =>
 const eliminar = async (id, userId) =>
   (await query('DELETE FROM refuels WHERE id = $1 AND user_id = $2 RETURNING id', [id, userId])).rows.length > 0;
 
-module.exports = { crear, obtenerTodos, actualizar, eliminar, calcularConsumo };
+const eliminarTodos = (userId) => query('DELETE FROM refuels WHERE user_id = $1', [userId]);
+
+module.exports = { crear, obtenerTodos, actualizar, eliminar, eliminarTodos, calcularConsumo };

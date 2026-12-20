@@ -8,7 +8,19 @@ const exigir = (nombre) => {
   return valor;
 };
 
+const { SMTP_USER: user, SMTP_PASS: pass } = process.env;
+
 module.exports = {
+  // Correo para recuperar la contraseña. Google enseña sus claves con espacios, pero no los llevan.
+  smtp: user && pass ? {
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: Number(process.env.SMTP_PORT) || 465,
+    user,
+    pass: process.env.SMTP_HOST ? pass : pass.replace(/\s/g, ''),
+    from: process.env.MAIL_FROM || user,
+  } : null,
+  // Dirección pública de la web, para los enlaces de los correos. No se deduce de la petición: se podría falsear.
+  appUrl: (process.env.APP_URL || 'http://localhost:5173').replace(/\/+$/, ''),
   port: Number(process.env.PORT) || 3000,
   databaseUrl: exigir('DATABASE_URL'),
   jwtSecret: exigir('JWT_SECRET'),

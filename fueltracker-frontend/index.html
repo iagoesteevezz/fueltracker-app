@@ -5,11 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>FuelTracker: controla lo que gasta tu coche</title>
   <meta name="description" content="Apunta tus repostajes, mira cuánto gastas y cuánto consume tu coche, y encuentra la gasolinera más barata cerca de ti.">
+  <meta name="author" content="Iago Estévez">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="FuelTracker">
+  <meta property="og:title" content="FuelTracker: controla lo que gasta tu coche">
+  <meta property="og:description" content="Apunta tus repostajes, mira cuánto gastas y encuentra la gasolinera más barata cerca de ti.">
   <meta name="theme-color" content="#001514">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script>
     // Antes de pintar, para que no parpadee el tema equivocado.
-    document.documentElement.dataset.theme = localStorage.getItem('token') && localStorage.getItem('fuelTracker_theme') || 'dark';
+    const theme = localStorage.getItem('token') && localStorage.getItem('fuelTracker_theme') || 'dark';
+    document.documentElement.dataset.theme = theme === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : theme;
   </script>
 </head>
 <body>

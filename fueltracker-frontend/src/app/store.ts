@@ -4,6 +4,18 @@ import { api, type CarRecord, type Refuel, type User } from '../lib/api';
 export type CarFilter = number | 'all' | 'none';
 
 const FILTER = 'fuelTracker_car';
+const DEFAULT = 'fuelTracker_defaultCar';
+
+/** Coche con el que se abre el panel. Sin elegir, el último que se miró. */
+export const defaultCar = {
+  get(): number | 'all' | null {
+    const v = localStorage.getItem(DEFAULT);
+    return v === null ? null : v === 'all' ? v : Number(v);
+  },
+  set(v: number | 'all' | null): void {
+    if (v === null) localStorage.removeItem(DEFAULT); else localStorage.setItem(DEFAULT, String(v));
+  },
+};
 
 export const store = {
   user: null as User | null,
@@ -16,6 +28,8 @@ export const store = {
   async load(): Promise<void> {
     const [{ user }, cars, refuels] = await Promise.all([api.me(), api.cars(), api.refuels()]);
     Object.assign(this, { user, cars, refuels });
+    const choice = defaultCar.get();
+    if (choice === 'all' || cars.some((c) => c.id === choice)) { this.setFilter(choice!); return; }
     const saved = localStorage.getItem(FILTER);
     if (saved === 'all' || saved === 'none') this.setFilter(saved);
     else this.setFilter(saved === null ? cars[0]?.id ?? 'all' : Number(saved));

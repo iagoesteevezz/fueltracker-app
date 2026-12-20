@@ -2,25 +2,38 @@ import '@fontsource-variable/host-grotesk';
 import '@fontsource/anton/latin-400.css';
 import '@fontsource/anton/latin-ext-400.css';
 import './styles/base.css';
+import { INFO } from './info/routes';
 import { EXPIRED, session } from './lib/api';
 import { startGlass } from './lib/glass';
+import { startSelects } from './lib/select';
 import { toast } from './lib/ui';
 
 let unmount: (() => void) | null = null;
 let turn = 0;
+let current: 'info' | 'app' | 'landing' | null = null;
+let back = '#/'; // pantalla desde la que se abrió la información
+let landingScroll = 0;
+const isReset = () => location.hash.startsWith('#/restablecer');
 
-/** Portada sin sesión, aplicación con ella. Cada una se descarga solo si hace falta. */
+/** Portada sin sesión, aplicación con ella, y las páginas informativas en los dos casos. Cada una se descarga solo si hace falta. */
 async function start(): Promise<void> {
   const mine = ++turn;
+  const previous = current;
+  const path = location.hash;
   unmount?.();
   unmount = null;
-  scrollTo(0, 0);
+  current = path in INFO ? 'info' : session.token && !isReset() ? 'app' : 'landing';
+  // Al volver de la información, la portada sigue por donde se dejó.
+  const top = current === 'landing' && previous === 'info' ? landingScroll : 0;
   const root = document.getElementById('root')!;
-  const mountView = session.token
-    ? await import('./app/shell').then((m) => () => m.mountApp(root, leave))
+  const mountView = current === 'info'
+    ? await import('./info/info').then((m) => () => m.mountInfo(root, path, back, previous !== null))
+    : current === 'app' ? await import('./app/shell').then((m) => () => m.mountApp(root, leave))
     : await import('./landing/landing').then((m) => () => m.mountLanding(root, start));
   // Si mientras se descargaba ha empezado otro cambio, manda el último.
-  if (mine === turn) unmount = mountView();
+  if (mine !== turn) return;
+  unmount = mountView();
+  scrollTo({ top, behavior: 'instant' });
 }
 
 function leave(): void {
@@ -35,5 +48,17 @@ addEventListener(EXPIRED, () => {
   toast('Tu sesión ha caducado. Vuelve a iniciar sesión', 'error');
 });
 
+// Se registra antes que la de la aplicación: al salir de ella, su escucha ya no llega a actuar.
+addEventListener('hashchange', (e) => {
+  const entering = location.hash in INFO;
+  if (!entering && current !== 'info' && !isReset()) return; // anclas de la portada y rutas de la aplicación
+  if (entering && current !== 'info') {
+    back = new URL(e.oldURL).hash || '#/';
+    if (current === 'landing') landingScroll = scrollY;
+  }
+  void start();
+});
+
 startGlass();
+startSelects();
 void start();

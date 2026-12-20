@@ -10,10 +10,16 @@ const obtenerCoches = async (req, res) => {
   res.json({ success: true, total: data.length, data });
 };
 
+const actualizarCoche = async (req, res) => {
+  const data = await carModel.actualizar(leerId(req.params.id, 'ID de coche'), req.user.userId, req.datos);
+  if (!data) throw new HttpError(404, 'Coche no encontrado');
+  res.json({ success: true, data });
+};
+
 const eliminarCoche = async (req, res) => {
   const eliminado = await carModel.eliminar(leerId(req.params.id, 'ID de coche'), req.user.userId);
   if (!eliminado) throw new HttpError(404, 'Coche no encontrado');
   res.status(204).end();
 };
 
-module.exports = { crearCoche, obtenerCoches, eliminarCoche };
+module.exports = { crearCoche, obtenerCoches, actualizarCoche, eliminarCoche };

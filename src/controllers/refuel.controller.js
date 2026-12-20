@@ -1,6 +1,7 @@
 const { HttpError, leerId } = require('../lib/http');
 const refuelModel = require('../models/refuel.model');
 const carModel = require('../models/car.model');
+const { exigirContrasena } = require('../services/password.service');
 
 const comprobarCoche = async (carId, userId) => {
   if (!(await carModel.obtenerPorIdYUsuario(carId, userId))) throw new HttpError(404, 'Ese coche no está en tu garaje');
@@ -33,4 +34,10 @@ const eliminarRepostaje = async (req, res) => {
   res.status(204).end();
 };
 
-module.exports = { crearRepostaje, obtenerRepostajes, actualizarRepostaje, eliminarRepostaje };
+const vaciarHistorial = async (req, res) => {
+  await exigirContrasena(req.user.userId, req.datos.password);
+  await refuelModel.eliminarTodos(req.user.userId);
+  res.status(204).end();
+};
+
+module.exports = { crearRepostaje, obtenerRepostajes, actualizarRepostaje, eliminarRepostaje, vaciarHistorial };

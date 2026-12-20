@@ -5,13 +5,20 @@ const db = require('./connection');
 
 const DIR = path.join(__dirname, 'migrations');
 
+const archivos = () => fs.readdirSync(DIR).filter((f) => f.endsWith('.sql')).sort();
+
+/** Migraciones que faltan por aplicar, sin escribir nada en la base. */
+const pendientes = async () => {
+  const { rows: [tabla] } = await db.query("SELECT to_regclass('schema_migrations') IS NOT NULL AS existe");
+  if (!tabla.existe) return archivos();
+  const hechas = new Set((await db.query('SELECT name FROM schema_migrations')).rows.map((r) => r.name));
+  return archivos().filter((f) => !hechas.has(f));
+};
+
 const migrar = async (log = console.log) => {
   await db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (
     name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`);
-  const { rows } = await db.query('SELECT name FROM schema_migrations');
-  const hechas = new Set(rows.map((r) => r.name));
-  for (const nombre of fs.readdirSync(DIR).filter((f) => f.endsWith('.sql')).sort()) {
-    if (hechas.has(nombre)) continue;
+  for (const nombre of await pendientes()) {
     const sql = fs.readFileSync(path.join(DIR, nombre), 'utf8');
     // Un solo envío = una sola transacción: si algo falla, no queda a medias.
     try {
@@ -24,7 +31,7 @@ const migrar = async (log = console.log) => {
   }
 };
 
-module.exports = { migrar };
+module.exports = { migrar, pendientes };
 
 if (require.main === module) {
   migrar()

@@ -1,10 +1,12 @@
+import { CAR_MODELS } from '../data/cars';
 import { api, type CarRecord } from '../lib/api';
 import { $, html, mount } from '../lib/html';
+import { combobox } from '../lib/select';
 import { busy, closeOnBackdrop, toast } from '../lib/ui';
-import { CAR_MODELS } from '../data/cars';
 import { carName, store } from './store';
 
-export function openCarDialog(onAdded: (car: CarRecord) => void): void {
+/** Añade un coche o, si recibe uno, lo edita. */
+export function openCarDialog(onSaved: (car: CarRecord) => void, car?: CarRecord): void {
   const dialog = document.createElement('dialog');
   dialog.className = 'dialog';
   dialog.dataset.glass = '14';
@@ -13,16 +15,14 @@ export function openCarDialog(onAdded: (car: CarRecord) => void): void {
   const brands = Object.keys(CAR_MODELS);
   mount(dialog, html`
     <form novalidate>
-      <h2 id="car-title">Nuevo coche</h2>
-      <label class="field"><span>Marca</span><input name="brand" list="brands" maxlength="80" autocomplete="off" placeholder="Seat"></label>
-      <label class="field"><span>Modelo</span><input name="model" list="models" maxlength="80" autocomplete="off" placeholder="Ibiza"></label>
-      <label class="field"><span>Año</span><input name="year" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${maxYear - 6}"></label>
-      <datalist id="brands">${brands.map((b) => html`<option value="${b}"></option>`)}</datalist>
-      <datalist id="models"></datalist>
+      <h2 id="car-title">${car ? 'Editar coche' : 'Nuevo coche'}</h2>
+      <label class="field"><span>Marca</span><input name="brand" maxlength="80" autocomplete="off" placeholder="Seat" value="${car?.brand}"></label>
+      <label class="field"><span>Modelo</span><input name="model" maxlength="80" autocomplete="off" placeholder="Ibiza" value="${car?.model}"></label>
+      <label class="field"><span>Año</span><input name="year" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${maxYear - 6}" value="${car?.year}"></label>
       <p class="form-error" role="alert" hidden></p>
       <div class="dialog__actions">
         <button class="button button--quiet" type="button">Cancelar</button>
-        <button class="button button--primary" type="submit">Añadir</button>
+        <button class="button button--primary" type="submit">${car ? 'Guardar' : 'Añadir'}</button>
       </div>
     </form>`);
   document.body.append(dialog);
@@ -36,10 +36,10 @@ export function openCarDialog(onAdded: (car: CarRecord) => void): void {
     if (field) input(field).focus();
   };
 
-  input('brand').addEventListener('input', () => {
+  combobox(input('brand'), () => brands);
+  combobox(input('model'), () => {
     const typed = input('brand').value.trim().toLowerCase();
-    const brand = brands.find((b) => b.toLowerCase() === typed);
-    mount($('#models', dialog), html`${brand && CAR_MODELS[brand].map((m) => html`<option value="${m}"></option>`)}`);
+    return CAR_MODELS[brands.find((b) => b.toLowerCase() === typed) ?? ''] ?? [];
   });
   $('.button--quiet', form).addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => dialog.remove());
@@ -54,11 +54,13 @@ export function openCarDialog(onAdded: (car: CarRecord) => void): void {
       return;
     }
     void busy($<HTMLButtonElement>('[type=submit]', form), async () => {
-      const car = await api.addCar({ brand, model, year: Number(year) });
-      store.cars.unshift(car);
+      const values = { brand, model, year: Number(year) };
+      const saved = car ? await api.updateCar(car.id, values) : await api.addCar(values);
+      if (car) store.cars = store.cars.map((c) => (c.id === saved.id ? saved : c));
+      else store.cars.unshift(saved);
       dialog.close();
-      toast(`${carName(car)} ya está en tu garaje`);
-      onAdded(car);
+      toast(car ? 'Coche actualizado' : `${carName(saved)} ya está en tu garaje`);
+      onSaved(saved);
     }, fail);
   });
   dialog.showModal();

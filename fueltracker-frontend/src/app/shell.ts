@@ -1,18 +1,25 @@
 import '../styles/app.css';
 import { $, html, mount } from '../lib/html';
 import { icon } from '../lib/icons';
+import { siteFooter } from '../lib/footer';
+import { applyTheme, saveTheme, watchTheme } from '../lib/theme';
 import { errorText } from '../lib/ui';
+import { mountAccount } from './account';
 import { mountDashboard } from './dashboard';
 import { mountGarage } from './garage';
 import { store } from './store';
 
-type View = (root: HTMLElement) => () => void;
+/** Lo que una pantalla puede pedirle a la barra: cerrar sesión, o repintar la inicial y el tema. */
+export interface Context { leave: () => void; refresh: () => void }
+type View = (root: HTMLElement, ctx: Context) => () => void;
 
 const ROUTES: Record<string, { label: string; view: View }> = {
   '#/': { label: 'Panel', view: mountDashboard },
   '#/gasolineras': { label: 'Gasolineras', view: lazyStations },
   '#/garaje': { label: 'Garaje', view: mountGarage },
+  '#/cuenta': { label: 'Cuenta', view: mountAccount },
 };
+const TABS = ['#/', '#/gasolineras', '#/garaje'];
 
 /** El mapa pesa: se descarga al abrir su pantalla. */
 function lazyStations(root: HTMLElement): () => void {
@@ -27,7 +34,7 @@ function lazyStations(root: HTMLElement): () => void {
 
 export function mountApp(root: HTMLElement, onLogout: () => void): () => void {
   const doc = document.documentElement;
-  doc.dataset.theme = localStorage.getItem('fuelTracker_theme') ?? 'dark';
+  applyTheme();
 
   mount(root, html`
     <a class="skip" href="#view">Ir al contenido</a>
@@ -36,17 +43,21 @@ export function mountApp(root: HTMLElement, onLogout: () => void): () => void {
       <a class="logo" href="#/">FuelTracker</a>
       <nav class="tabs" aria-label="Principal">
         <i class="tabs__glass" data-glass="5"></i>
-        ${Object.entries(ROUTES).map(([path, r]) => html`<a href="${path}">${r.label}</a>`)}
+        ${TABS.map((path) => html`<a href="${path}">${ROUTES[path].label}</a>`)}
       </nav>
       <div class="topbar__end">
         <button class="icon-button" id="theme"></button>
+        <a class="icon-button topbar__me" href="#/cuenta" aria-label="Cuenta" title="Cuenta">${icon('user')}</a>
         <button class="icon-button" id="logout" aria-label="Cerrar sesión" title="Cerrar sesión">${icon('exit')}</button>
       </div>
     </header>
-    <main id="view" tabindex="-1"></main>`);
+    <main id="view" tabindex="-1"></main>
+    <div class="app-foot" hidden>${siteFooter()}</div>`);
 
   const main = $('#view', root);
   const theme = $('#theme', root);
+  const me = $('.topbar__me', root);
+  const foot = $('.app-foot', root);
   let stop: (() => void) | null = null;
   let ready = false;
   let disposed = false;
@@ -59,11 +70,17 @@ export function mountApp(root: HTMLElement, onLogout: () => void): () => void {
     mount(theme, icon(dark ? 'sun' : 'moon'));
   };
 
+  const refresh = () => {
+    drawTheme();
+    if (store.user) mount(me, html`<b>${[...store.user.username][0]}</b>`);
+  };
+  const ctx: Context = { leave: onLogout, refresh };
+
   const route = () => {
     if (!ready) return;
     const path = location.hash in ROUTES ? location.hash : '#/';
     stop?.();
-    root.querySelectorAll('.tabs a').forEach((a) => {
+    root.querySelectorAll('.tabs a, .topbar__me').forEach((a) => {
       if (a.getAttribute('href') === path) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
@@ -73,7 +90,8 @@ export function mountApp(root: HTMLElement, onLogout: () => void): () => void {
     view.className = 'view';
     main.replaceChildren(view);
     scrollTo(0, 0);
-    stop = ROUTES[path].view(view);
+    stop = ROUTES[path].view(view, ctx);
+    foot.hidden = path === '#/gasolineras'; // el mapa llena la pantalla
   };
 
   const load = async () => {
@@ -82,6 +100,7 @@ export function mountApp(root: HTMLElement, onLogout: () => void): () => void {
       await store.load();
       if (disposed) return;
       ready = true;
+      refresh();
       route();
     } catch (e) {
       if (disposed) return;
@@ -92,19 +111,20 @@ export function mountApp(root: HTMLElement, onLogout: () => void): () => void {
   };
 
   theme.addEventListener('click', () => {
-    doc.dataset.theme = doc.dataset.theme === 'light' ? 'dark' : 'light';
-    localStorage.setItem('fuelTracker_theme', doc.dataset.theme);
+    saveTheme(doc.dataset.theme === 'light' ? 'dark' : 'light');
     drawTheme();
   });
   $('#logout', root).addEventListener('click', onLogout);
   $('.skip', root).addEventListener('click', (e) => { e.preventDefault(); main.focus(); });
   addEventListener('hashchange', route);
+  const stopTheme = watchTheme(() => { applyTheme(); drawTheme(); });
   drawTheme();
   void load();
 
   return () => {
     disposed = true;
     removeEventListener('hashchange', route);
+    stopTheme();
     stop?.();
     store.clear();
     document.title = 'FuelTracker: controla lo que gasta tu coche';

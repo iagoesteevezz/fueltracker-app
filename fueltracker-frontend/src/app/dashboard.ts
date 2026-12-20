@@ -107,12 +107,20 @@ export function mountDashboard(root: HTMLElement): () => void {
     else if (Math.abs(diff) < 0.5) note = 'Igual que el mes pasado';
     else note = `${f.euros(Math.abs(diff))} ${diff > 0 ? 'más' : 'menos'} que el mes pasado`;
 
+    // El presupuesto es de toda la cuenta: cuenta todos los coches aunque se mire solo uno.
+    const budget = store.user!.monthly_budget;
+    const spent = totals(store.refuels.filter((r) => r.refuel_date.startsWith(now.month))).cost;
+    const left = (budget ?? 0) - spent;
+    const whole = list.length === store.refuels.length ? '' : ', con todos los coches';
+
     mount($('.month', root), html`
-      <img class="month__photo" src="/video/m3.webp" alt="">
+      <img class="month__photo" src="${import.meta.env.BASE_URL}video/m3.webp" alt="">
       <div class="month__now">
         <p class="month__figure">${f.euros(now.cost)}</p>
         <h2>Gasto de ${f.month(now.month)}</h2>
         <p>${note}</p>
+        ${budget !== null && html`<p class="budget ${left < 0 && 'is-over'}" style="--spent: ${Math.min(1, spent / budget)}">
+          ${left < 0 ? `${f.euros(-left)} por encima de ${f.euros(budget)}${whole}` : `Quedan ${f.euros(left)} de ${f.euros(budget)}${whole}`}</p>`}
       </div>
       <dl data-glass="7">
         <div><dt>Consumo</dt><dd>${t.consumption === null ? '–' : html`${f.consumption(t.consumption)} <small>L/100</small>`}</dd></div>
