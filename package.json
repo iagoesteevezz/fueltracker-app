@@ -1,28 +1,37 @@
 {
   "name": "fueltracker-api",
   "version": "1.0.0",
-  "description": "API REST para el seguimiento de consumo de combustible",
+  "description": "Control del gasto y consumo de combustible: API y web",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js",
-    "build:frontend": "tsc --project fueltracker-frontend/tsconfig.json",
-    "watch:frontend": "tsc --project fueltracker-frontend/tsconfig.json --watch",
-    "db:migrate": "node -e \"const url = require('dotenv').config().parsed.DATABASE_URL; require('child_process').execSync('psql ' + url + ' -f src/db/migrations/001_create_refuels.sql', {stdio: 'inherit'})\"",
-    "db:migrate:users": "node -e \"const url = require('dotenv').config().parsed.DATABASE_URL; require('child_process').execSync('psql ' + url + ' -f src/db/migrations/002_create_users.sql', {stdio: 'inherit'})\"",
-    "db:migrate:cars": "node -e \"require('dotenv').config(); const {Pool}=require('pg'); const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:false}); const fs=require('fs'); pool.query(fs.readFileSync('src/db/migrations/003_create_cars.sql','utf8')).then(()=>{console.log('OK');pool.end()}).catch(e=>{console.error(e.message);pool.end()})\""
-
+    "dev": "concurrently -k -n api,web -c green,yellow \"nodemon --watch src src/server.js\" \"vite fueltracker-frontend\"",
+    "dev:local": "concurrently -k -n api,web -c green,yellow \"nodemon --watch src scripts/dev-local.js\" \"vite fueltracker-frontend\"",
+    "build": "npm run typecheck && vite build fueltracker-frontend",
+    "typecheck": "tsc --project fueltracker-frontend/tsconfig.json",
+    "test": "node --test test/*.test.js",
+    "db:migrate": "node src/db/migrate.js"
   },
   "dependencies": {
+    "@fontsource-variable/host-grotesk": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
+    "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.3",
+    "leaflet": "^1.9.4",
     "pg": "^8.12.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/leaflet": "^1.9.23",
+    "@types/three": "^0.187.0",
+    "concurrently": "^10.1.0",
     "nodemon": "^3.1.4",
-    "typescript": "^6.0.3"
+    "three": "^0.187.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4"
   }
 }

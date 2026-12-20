@@ -1,27 +1,25 @@
-// ============================================================
-// src/routes/user.routes.js — Rutas de Autenticación
-// ============================================================
-// Define los endpoints de registro y login.
-// En una app más compleja, podrías tener rutas para:
-// - Refrescar token
-// - Cambiar contraseña
-// - Perfil del usuario
-// etc.
-// ============================================================
-
 const { Router } = require('express');
-const { registrar, login, actualizarPerfil } = require('../controllers/user.controller');
+const { rateLimit } = require('express-rate-limit');
+const c = require('../controllers/user.controller');
+const v = require('../middlewares/validate');
 const { autenticar } = require('../middlewares/auth.middleware');
+const { asyncHandler } = require('../lib/http');
 
 const router = Router();
 
-// ── POST /api/v1/auth/register ──────────────────────────────
-router.post('/register', registrar);
+// Solo cuentan los intentos fallidos: frena a quien prueba contraseñas, no a quien entra bien.
+const comun = {
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Demasiados intentos. Espera unos minutos y vuelve a probar' },
+};
+const limite = rateLimit({ ...comun, windowMs: 15 * 60 * 1000, limit: 20, skipSuccessfulRequests: true });
+// Aquí cuentan todas: evita que una sola IP cree cuentas en masa.
+const limiteAltas = rateLimit({ ...comun, windowMs: 60 * 60 * 1000, limit: 30 });
 
-// ── POST /api/v1/auth/login ────────────────────────────────
-router.post('/login', login);
-
-// ── PATCH /api/v1/users/me ───────────────────────────────────
-router.patch('/me', autenticar, actualizarPerfil);
+router.post('/register', limiteAltas, v.validarRegistro, asyncHandler(c.registrar));
+router.post('/login', limite, v.validarLogin, asyncHandler(c.login));
+router.get('/me', autenticar, asyncHandler(c.obtenerPerfil));
+router.patch('/me', autenticar, v.validarPerfil, asyncHandler(c.actualizarPerfil));
 
 module.exports = router;

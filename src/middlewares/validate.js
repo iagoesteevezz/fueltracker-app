@@ -1,95 +1,95 @@
-// ============================================================
-// src/middlewares/validate.js — Middleware de validación
-// ============================================================
-// Un "middleware" en Express es una función que se ejecuta
-// ENTRE que llega la petición y que el controlador la procesa.
-// Tiene acceso a (req, res, next):
-//   - req: la petición entrante
-//   - res: la respuesta que mandaremos
-//   - next: función para pasar al siguiente eslabón de la cadena
-//
-// Separar la validación del controlador es clave: mantiene cada
-// función con una única responsabilidad (principio SRP de SOLID).
-// ============================================================
+// Validación de entrada. Cada función deja en req.datos solo campos limpios y
+// con su tipo correcto; los controladores nunca leen req.body directamente.
+const { HttpError } = require('../lib/http');
 
-
-// ── Validar datos de un nuevo repostaje ─────────────────────
-const validarRepostaje = (req, res, next) => {
-  // Extraemos los campos del cuerpo de la petición.
-  // Usamos desestructuración para que el código sea más legible.
-  const { km_since_last, liters_filled, refuel_date, price_per_liter, car_id } = req.body;
-
-  // Acumulamos todos los errores antes de responder.
-  // Así el cliente recibe TODOS los problemas de una vez,
-  // no uno a uno (mejor experiencia de usuario/developer).
+const validar = (leer) => (req, res, next) => {
   const errors = [];
-
-  // ── km_since_last ──────────────────────────────────────────
-  if (km_since_last === undefined || km_since_last === null) {
-    errors.push('km_since_last es obligatorio');
-  } else {
-    const km = Number(km_since_last);
-    if (isNaN(km)) {
-      errors.push('km_since_last debe ser un número');
-    } else if (km <= 0) {
-      errors.push('km_since_last debe ser mayor que 0');
-    } else if (km > 99999.99) {
-      errors.push('km_since_last no puede superar 99.999 km');
-    }
-  }
-
-  // ── liters_filled ──────────────────────────────────────────
-  if (liters_filled === undefined || liters_filled === null) {
-    errors.push('liters_filled es obligatorio');
-  } else {
-    const litros = Number(liters_filled);
-    if (isNaN(litros)) {
-      errors.push('liters_filled debe ser un número');
-    } else if (litros <= 0) {
-      errors.push('liters_filled debe ser mayor que 0');
-    } else if (litros > 999.999) {
-      errors.push('liters_filled no puede superar 999 litros');
-    }
-  }
-
-  // ── refuel_date (opcional, pero si viene debe ser válida) ──
-  if (refuel_date !== undefined) {
-    const fecha = new Date(refuel_date);
-    if (isNaN(fecha.getTime())) {
-      errors.push('refuel_date debe tener formato YYYY-MM-DD válido');
-    }
-  }
-
-  // ── price_per_liter (opcional) ─────────────────────────────
-  if (price_per_liter !== undefined && price_per_liter !== null) {
-    const precio = Number(price_per_liter);
-    if (isNaN(precio) || precio < 0) {
-      errors.push('price_per_liter debe ser un número positivo');
-    }
-  }
-
-  // ── car_id (opcional, pero si viene debe ser entero positivo) ──
-  if (car_id !== undefined && car_id !== null) {
-    const cocheId = Number(car_id);
-    if (!Number.isInteger(cocheId) || cocheId <= 0) {
-      errors.push('car_id debe ser un entero positivo');
-    }
-  }
-
-  // Si hay errores, respondemos 400 Bad Request y cortamos la cadena.
-  // Al NO llamar a next(), el controlador nunca llega a ejecutarse.
-  if (errors.length > 0) {
-    return res.status(400).json({
-      success: false,
-      message: 'Datos de entrada inválidos',
-      errors,
-    });
-  }
-
-  // Sin errores: llamamos a next() para que la petición continúe
-  // hacia el controlador.
-  next();
+  const cuerpo = req.body && typeof req.body === 'object' ? req.body : {};
+  req.datos = leer(cuerpo, errors);
+  next(errors.length ? new HttpError(400, errors.join('. '), errors) : undefined);
 };
 
+const vacio = (v) => v === undefined || v === null || v === '';
 
-module.exports = { validarRepostaje };
+const texto = (v, nombre, { min = 1, max }, errors) => {
+  const s = typeof v === 'string' ? v.trim() : '';
+  if (s.length < min) errors.push(min > 1 ? `${nombre} debe tener al menos ${min} caracteres` : `Falta ${nombre.toLowerCase()}`);
+  else if (s.length > max) errors.push(`${nombre} no puede superar ${max} caracteres`);
+  return s;
+};
+
+// min es lo más pequeño que cabe en la columna: algo menor se guardaría como 0.
+const numero = (v, nombre, min, max, errors) => {
+  const n = vacio(v) ? NaN : Number(v);
+  if (!Number.isFinite(n)) errors.push(`Faltan ${nombre}`);
+  else if (n <= 0) errors.push(`Revisa ${nombre}: el valor tiene que ser mayor que 0`);
+  else if (n < min) errors.push(`Revisa ${nombre}: el mínimo es ${String(min).replace('.', ',')}`);
+  else if (n > max) errors.push(`Revisa ${nombre}: el máximo es ${max}`);
+  return n;
+};
+
+const fecha = (v, errors) => {
+  if (vacio(v)) return new Date().toISOString().slice(0, 10);
+  const s = String(v);
+  const d = new Date(`${s}T00:00:00Z`);
+  // La comparación descarta fechas imposibles como 2026-02-31.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s) {
+    errors.push('La fecha no es válida');
+  } else if (d.getUTCFullYear() < 1900) {
+    errors.push('La fecha es demasiado antigua');
+  } else if (d.getTime() > Date.now() + 24 * 3600 * 1000) {
+    errors.push('La fecha no puede ser futura');
+  }
+  return s;
+};
+
+const validarRepostaje = validar((b, errors) => {
+  const datos = {
+    refuel_date: fecha(b.refuel_date, errors),
+    km_since_last: numero(b.km_since_last, 'los kilómetros', 0.01, 99999, errors),
+    liters_filled: numero(b.liters_filled, 'los litros', 0.001, 999, errors),
+    price_per_liter: vacio(b.price_per_liter) ? null : numero(b.price_per_liter, 'los euros por litro', 0.001, 99, errors),
+    notes: vacio(b.notes) ? null : texto(b.notes, 'La nota', { max: 200 }, errors),
+    car_id: null,
+  };
+  if (!vacio(b.car_id)) {
+    datos.car_id = Number(b.car_id);
+    if (!Number.isInteger(datos.car_id) || datos.car_id <= 0) errors.push('El coche no es válido');
+  }
+  if (!errors.length && (datos.liters_filled / datos.km_since_last) * 100 > 999) {
+    errors.push('Ese consumo no es posible: revisa los kilómetros y los litros');
+  }
+  return datos;
+});
+
+const validarCoche = validar((b, errors) => {
+  const brand = texto(b.brand, 'La marca', { max: 80 }, errors);
+  const model = texto(b.model, 'El modelo', { max: 80 }, errors);
+  const year = Number(b.year);
+  if (!Number.isInteger(year) || year < 1900 || year > new Date().getFullYear() + 1) errors.push('El año no es válido');
+  return { brand, model, year };
+});
+
+const nombreUsuario = (b, errors) => texto(b.username, 'El nombre', { min: 2, max: 50 }, errors);
+
+const validarRegistro = validar((b, errors) => {
+  const username = nombreUsuario(b, errors);
+  const email = texto(b.email, 'El email', { max: 100 }, errors).toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('El email no es válido');
+  const password = typeof b.password === 'string' ? b.password : '';
+  if (password.length < 8) errors.push('La contraseña debe tener al menos 8 caracteres');
+  // bcrypt ignora todo lo que pase de 72 bytes.
+  else if (Buffer.byteLength(password) > 72) errors.push('La contraseña es demasiado larga');
+  return { username, email, password };
+});
+
+const validarLogin = validar((b, errors) => {
+  const email = typeof b.email === 'string' ? b.email.trim() : '';
+  const password = typeof b.password === 'string' ? b.password : '';
+  if (!email || !password) errors.push('Escribe tu email y tu contraseña');
+  return { email, password };
+});
+
+const validarPerfil = validar((b, errors) => ({ username: nombreUsuario(b, errors) }));
+
+module.exports = { validarRepostaje, validarCoche, validarRegistro, validarLogin, validarPerfil };

@@ -1,13 +1,13 @@
 const { Router } = require('express');
-const { crearAuto, obtenerCoches, eliminarAuto } = require('../controllers/car.controller');
+const c = require('../controllers/car.controller');
+const { validarCoche } = require('../middlewares/validate');
 const { autenticar } = require('../middlewares/auth.middleware');
+const { asyncHandler } = require('../lib/http');
 
 const router = Router();
-
 router.use(autenticar);
-
-router.post('/', crearAuto);
-router.get('/', obtenerCoches);
-router.delete('/:id', eliminarAuto);
+router.get('/', asyncHandler(c.obtenerCoches));
+router.post('/', validarCoche, asyncHandler(c.crearCoche));
+router.delete('/:id', asyncHandler(c.eliminarCoche));
 
 module.exports = router;

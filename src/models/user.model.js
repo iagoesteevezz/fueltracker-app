@@ -1,119 +1,25 @@
-// ============================================================
-// src/models/user.model.js — Modelo de Usuario
-// ============================================================
-// Gestiona todas las operaciones relacionadas con usuarios en BD.
-// Responsabilidades:
-// - Registrar nuevo usuario (guardar hash de contraseña)
-// - Buscar usuario por email/username para validación
-// - Recuperar datos públicos del usuario
-// ============================================================
-
-const { query } = require('../db/connection');
 const bcrypt = require('bcrypt');
+const { query } = require('../db/connection');
 
-// ── Crear usuario ───────────────────────────────────────────
-// Recibe username, email y contraseña en texto plano.
-// Genera hash de la contraseña antes de persistir.
-// Devuelve el usuario creado (sin el hash).
-const crear = async (username, email, password) => {
-  // Generamos un hash seguro con 10 rondas de salt.
-  // bcrypt es lento adrede: dificulta ataques de fuerza bruta.
-  const saltRounds = 10;
-  const passwordHash = await bcrypt.hash(password, saltRounds);
+const COLUMNAS = 'id, username, email';
 
-  try {
-    const resultado = await query(
-      `INSERT INTO users (username, email, password_hash)
-       VALUES ($1, $2, $3)
-       RETURNING id, username, email, created_at`,
-      [username, email, passwordHash]
-    );
+const crear = async ({ username, email, password }) =>
+  (await query(
+    `INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING ${COLUMNAS}`,
+    [username, email, await bcrypt.hash(password, 10)],
+  )).rows[0];
 
-    return resultado.rows[0];
-  } catch (error) {
-    // Si el error es de constraint unique violation (23505),
-    // lo re-lanzamos con mensaje amable.
-    if (error.code === '23505') {
-      // Determinamos cuál de los dos unique constraints falló
-      if (error.detail && error.detail.includes('username')) {
-        throw new Error('El nombre de usuario ya está registrado');
-      }
-      if (error.detail && error.detail.includes('email')) {
-        throw new Error('El email ya está registrado');
-      }
-    }
-    throw error;
-  }
-};
+// Sin distinguir mayúsculas: hay cuentas antiguas guardadas tal como se escribieron.
+const obtenerPorEmail = async (email) =>
+  (await query(
+    `SELECT ${COLUMNAS}, password_hash FROM users WHERE lower(email) = lower($1) ORDER BY (email = $1) DESC LIMIT 1`,
+    [email],
+  )).rows[0] || null;
 
-// ── Obtener usuario por email ───────────────────────────────
-// Devuelve el usuario completo (con hash) para comparación de
-// contraseña durante login.
-const obtenerPorEmail = async (email) => {
-  const resultado = await query(
-    `SELECT id, username, email, password_hash, created_at
-     FROM users
-     WHERE email = $1`,
-    [email]
-  );
+const obtenerPorId = async (id) =>
+  (await query(`SELECT ${COLUMNAS} FROM users WHERE id = $1`, [id])).rows[0] || null;
 
-  return resultado.rows[0] || null;
-};
+const actualizarNombre = async (id, username) =>
+  (await query(`UPDATE users SET username = $1 WHERE id = $2 RETURNING ${COLUMNAS}`, [username, id])).rows[0] || null;
 
-// ── Obtener usuario por username ────────────────────────────
-// Para búsquedas por nombre de usuario.
-const obtenerPorUsername = async (username) => {
-  const resultado = await query(
-    `SELECT id, username, email, created_at
-     FROM users
-     WHERE username = $1`,
-    [username]
-  );
-
-  return resultado.rows[0] || null;
-};
-
-// ── Obtener usuario por ID ──────────────────────────────────
-// Para recuperar datos públicos de un usuario.
-const obtenerPorId = async (id) => {
-  const resultado = await query(
-    `SELECT id, username, email, created_at
-     FROM users
-     WHERE id = $1`,
-    [id]
-  );
-
-  return resultado.rows[0] || null;
-};
-
-const actualizarNombre = async (id, username) => {
-  const resultado = await query(
-    `UPDATE users
-     SET username = $1
-     WHERE id = $2
-     RETURNING id, username, email, created_at`,
-    [username, id]
-  );
-
-  if (!resultado.rowCount) {
-    return null;
-  }
-
-  return resultado.rows[0] || null;
-};
-
-// ── Verificar contraseña ────────────────────────────────────
-// Compara la contraseña en texto plano con el hash almacenado.
-// bcrypt.compare devuelve true/false de forma segura.
-const verificarPassword = async (passwordPlano, passwordHash) => {
-  return await bcrypt.compare(passwordPlano, passwordHash);
-};
-
-module.exports = {
-  crear,
-  obtenerPorEmail,
-  obtenerPorUsername,
-  obtenerPorId,
-  actualizarNombre,
-  verificarPassword,
-};
+module.exports = { crear, obtenerPorEmail, obtenerPorId, actualizarNombre };
