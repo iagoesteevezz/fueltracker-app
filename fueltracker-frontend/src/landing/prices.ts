@@ -7,6 +7,10 @@ import { tr } from '../lib/i18n';
 
 type Fuel = 'gasolina95' | 'gasoleoA';
 
+/** Como lo escribe el ministerio: 20/12/2026. */
+const todayInSpain = (): string =>
+  new Date().toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: 'numeric' });
+
 export function mountPrices(root: HTMLElement): () => void {
   mount(root, html`
     <div class="prices__head">
@@ -26,6 +30,7 @@ export function mountPrices(root: HTMLElement): () => void {
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-fuel]')];
   let fuel: Fuel = 'gasolina95';
   let stations: Station[] | null = null;
+  let day = '';
   let request: AbortController | null = null;
 
   const draw = () => {
@@ -37,7 +42,7 @@ export function mountPrices(root: HTMLElement): () => void {
     mount(board, html`
       <ol>${priced.slice(0, 5).map((s) => html`<li>
         <div><b>${calm(s.name)}</b><span>${calm(s.address)}, ${calm(s.town)}</span></div><data value="${s[fuel]}">${price(s[fuel]!)}</data></li>`)}</ol>
-      <p class="prices__note">${tr(`Filling 50 litres here costs ${euros(saving)} less than average.`, `Llenar 50 litros aquí cuesta ${euros(saving)} menos que la media.`)}</p>`);
+      <p class="prices__note">${tr(`Filling 50 litres here costs ${euros(saving)} less than average.`, `Llenar 50 litros aquí cuesta ${euros(saving)} menos que la media.`)}${day !== todayInSpain() && ` ${tr('Prices from', 'Precios del')} ${day}.`}</p>`);
   };
 
   const load = async () => {
@@ -49,6 +54,7 @@ export function mountPrices(root: HTMLElement): () => void {
       const r = await api.stationsIn(select.value, current.signal);
       if (current !== request) return;
       stations = r.data;
+      day = r.updatedAt.split(' ')[0];
       draw();
     } catch (e) {
       if (current.signal.aborted) return;

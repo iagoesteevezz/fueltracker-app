@@ -2,6 +2,7 @@ const { port, databaseUrl } = require('./config');
 const app = require('./app');
 const db = require('./db/connection');
 const { migrar, pendientes } = require('./db/migrate');
+const { precargar } = require('./services/stations.service');
 
 const iniciar = async () => {
   try {
@@ -24,7 +25,10 @@ const iniciar = async () => {
     console.error(`A la base de datos le faltan cambios: ${faltan.join(', ')}. Ejecuta: npm run db:migrate`);
     process.exit(1);
   }
-  app.listen(port, () => console.log(`API de FuelTracker en http://localhost:${port}`));
+  app.listen(port, () => {
+    console.log(`API de FuelTracker en http://localhost:${port}`);
+    void precargar();
+  });
 };
 
 iniciar();

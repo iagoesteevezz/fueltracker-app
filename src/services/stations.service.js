@@ -7,6 +7,9 @@ const { HttpError, tr } = require('../lib/http');
 
 const URL_API = process.env.FUEL_API_URL
   || 'https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/';
+// La misma lista, cerrada al final de un día: .../EstacionesTerrestresHist/19-12-2026
+const URL_HISTORICO = URL_API.replace(/\/?$/, 'Hist/');
+const DIA_MS = 24 * 60 * 60 * 1000;
 const VIGENCIA_MS = 30 * 60 * 1000;
 const REINTENTO_MS = 60 * 1000;
 // Última lista buena. El ministerio a ratos responde con error o con la lista vacía.
@@ -41,14 +44,32 @@ const normalizar = (e) => {
   };
 };
 
-const descargar = async () => {
-  const r = await fetch(URL_API, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(45000) });
+const descargar = async (url = URL_API) => {
+  const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(45000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const json = await r.json();
   const estaciones = (json.ListaEESSPrecio || []).map(normalizar).filter(Boolean);
   if (!estaciones.length) throw new Error('listado vacío');
   return { fecha: json.Fecha, estaciones, leido: Date.now() };
 };
+
+// A ratos el ministerio da la lista de hoy vacía, pero la de días anteriores sigue ahí.
+const descargarAnterior = async () => {
+  for (const dias of [1, 2]) {
+    const dia = new Date(Date.now() - dias * DIA_MS).toLocaleDateString('es-ES', {
+      timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: 'numeric',
+    }).replaceAll('/', '-');
+    try {
+      // Sin marcarla como recién leída: así se sigue probando con la de hoy.
+      return { ...(await descargar(URL_HISTORICO + dia)), leido: 0 };
+    } catch (e) {
+      console.error(`[gasolineras] ${dia}:`, e.message);
+    }
+  }
+  return null;
+};
+
+const leerCopia = () => fs.readFile(COPIA, 'utf8').then(JSON.parse).catch(() => null);
 
 const guardarCopia = async (c) => {
   try {
@@ -68,7 +89,9 @@ const cargar = async () => {
         ultimoFallo = Date.now();
         console.error('[gasolineras]', e.message);
         // "fecha" viaja con los datos, así que la web siempre dice de cuándo son.
-        cache ??= await fs.readFile(COPIA, 'utf8').then(JSON.parse).catch(() => null);
+        if (cache) return;
+        const copia = await leerCopia();
+        cache = copia && Date.now() - copia.leido < DIA_MS ? copia : await descargarAnterior() ?? copia;
       })
       .finally(() => { enCurso = null; });
   }
@@ -100,4 +123,7 @@ const buscarProvincia = async (provincia) => {
   return { fecha, data: estaciones.filter((e) => e.province === provincia) };
 };
 
-module.exports = { buscarCerca, buscarProvincia };
+/** Para que la primera visita no espere a la descarga. */
+const precargar = () => cargar().catch(() => {});
+
+module.exports = { precargar, buscarCerca, buscarProvincia };
