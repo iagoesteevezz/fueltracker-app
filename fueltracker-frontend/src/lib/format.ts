@@ -1,23 +1,28 @@
+import { tr } from './i18n';
+const LOCALE = tr('en-GB', 'es-ES');
+const inEuros = (v: string): string => tr(`€${v}`, `${v} €`);
+
 const number = (min: number, max = min) =>
-  new Intl.NumberFormat('es-ES', { minimumFractionDigits: min, maximumFractionDigits: max, useGrouping: 'always' } as Intl.NumberFormatOptions);
+  new Intl.NumberFormat(LOCALE, { minimumFractionDigits: min, maximumFractionDigits: max, useGrouping: 'always' } as Intl.NumberFormatOptions);
 
 const n0 = number(0);
 const n2 = number(2);
 const n3 = number(3);
 const n02 = number(0, 2);
 
-export const euros = (v: number): string => `${n2.format(v)} €`;
-export const eurosRound = (v: number): string => `${n0.format(v)} €`;
-export const price = (v: number): string => `${n3.format(v)} €`;
+export const euros = (v: number): string => inEuros(n2.format(v));
+export const eurosRound = (v: number): string => inEuros(n0.format(v));
+export const price = (v: number): string => inEuros(n3.format(v));
+export const priceOnly = (v: number): string => n3.format(v);
 export const km = (v: number): string => `${n0.format(v)} km`;
 export const liters = (v: number): string => `${n02.format(v)} L`;
 export const consumption = (v: number): string => n2.format(v);
-export const plain = (v: number): string => String(v).replace('.', ',');
+export const plain = (v: number): string => String(v).replace('.', tr('.', ','));
 export const plural = (n: number, one: string, many: string): string => `${n0.format(n)} ${n === 1 ? one : many}`;
 
 // Las fechas son días sueltos (YYYY-MM-DD): se tratan en UTC para que no salten de día.
 const asDate = (iso: string) => new Date(`${iso.length === 7 ? `${iso}-01` : iso}T00:00:00Z`);
-const dateFormat = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', ...o });
+const dateFormat = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', ...o });
 const day = dateFormat({ day: 'numeric', month: 'short', year: 'numeric' });
 const monthLong = dateFormat({ month: 'long', year: 'numeric' });
 const monthShort = dateFormat({ month: 'short' });

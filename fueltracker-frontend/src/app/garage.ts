@@ -5,38 +5,42 @@ import { icon } from '../lib/icons';
 import { confirmDialog, errorText, toast } from '../lib/ui';
 import { openCarDialog } from './car-dialog';
 import { carName, store, totals } from './store';
+import { tr } from '../lib/i18n';
 
 export function mountGarage(root: HTMLElement): () => void {
   const draw = () => {
     mount(root, html`
       <div class="page-head">
-        <h1 tabindex="-1">Garaje</h1>
-        <button class="button button--primary" data-add aria-label="Añadir coche"><i>${icon('plus')}</i><span>Coche</span></button>
+        <h1 tabindex="-1">${tr('Garage', 'Garaje')}</h1>
+        <button class="button button--primary" data-add aria-label="${tr('Add car', 'Añadir coche')}"><i>${icon('plus')}</i><span>${tr('Car', 'Coche')}</span></button>
       </div>
       ${store.cars.length ? html`<ul class="cars">${store.cars.map((c) => {
         const t = totals(store.refuels.filter((r) => r.car_id === c.id));
         return html`<li class="car">
           <h2><button class="car__open" data-open="${c.id}">${carName(c)} <span>${c.year}</span></button></h2>
           ${t.count ? html`<dl>
-            <div><dt>Gastado</dt><dd>${euros(t.cost)}</dd></div>
-            <div><dt>Consumo</dt><dd>${consumption(t.consumption!)} <small>L/100</small></dd></div>
-            <div><dt>Recorrido</dt><dd>${km(t.km)}</dd></div>
-          </dl>` : html`<p class="car__empty">Sin repostajes</p>`}
+            <div><dt>${tr('Spent', 'Gastado')}</dt><dd>${euros(t.cost)}</dd></div>
+            <div><dt>${tr('Consumption', 'Consumo')}</dt><dd>${consumption(t.consumption!)} <small>L/100</small></dd></div>
+            <div><dt>${tr('Distance', 'Recorrido')}</dt><dd>${km(t.km)}</dd></div>
+          </dl>` : html`<p class="car__empty">${tr('No refuels', 'Sin repostajes')}</p>`}
           <div class="car__actions">
-            <button class="icon-button" data-edit="${c.id}" aria-label="Editar ${carName(c)}">${icon('edit')}</button>
-            <button class="icon-button" data-remove="${c.id}" aria-label="Eliminar ${carName(c)}">${icon('trash')}</button>
+            <button class="icon-button" data-edit="${c.id}" aria-label="${tr('Edit', 'Editar')} ${carName(c)}">${icon('edit')}</button>
+            <button class="icon-button" data-remove="${c.id}" aria-label="${tr('Delete', tr('Delete', 'Eliminar'))} ${carName(c)}">${icon('trash')}</button>
           </div>
         </li>`;
-      })}</ul>` : html`<div class="empty"><h2>Está vacío</h2><button class="button button--primary button--large" data-add><i>${icon('plus')}</i><span>Añadir coche</span></button></div>`}`);
+      })}</ul>` : html`<div class="empty"><h2>${tr('It is empty', 'Está vacío')}</h2><button class="button button--primary button--large" data-add><i>${icon('plus')}</i><span>${tr('Add car', 'Añadir coche')}</span></button></div>`}`);
   };
 
   const remove = async (id: number) => {
     const car = store.cars.find((c) => c.id === id)!;
     const count = store.refuels.filter((r) => r.car_id === id).length;
     const ok = await confirmDialog(
-      `¿Eliminar ${carName(car)}?`,
-      count ? `${plural(count, 'repostaje se conservará', 'repostajes se conservarán')} en el panel, en «Sin coche».` : 'No tiene repostajes apuntados.',
-      'Eliminar',
+      tr(`Delete ${carName(car)}?`, `¿Eliminar ${carName(car)}?`),
+      count ? tr(
+        `${plural(count, 'refuel stays', 'refuels stay')} on the dashboard, under “No car”.`,
+        `${plural(count, 'repostaje se conservará', 'repostajes se conservarán')} en el panel, en «Sin coche».`,
+      ) : tr('It has no refuels.', 'No tiene repostajes apuntados.'),
+      tr('Delete', 'Eliminar'),
     );
     if (!ok) return;
     try {
@@ -44,7 +48,7 @@ export function mountGarage(root: HTMLElement): () => void {
       store.cars = store.cars.filter((c) => c.id !== id);
       store.refuels.forEach((r) => { if (r.car_id === id) r.car_id = null; });
       store.setFilter(store.filter);
-      toast(`${carName(car)} eliminado`);
+      toast(`${carName(car)} ${tr('deleted', 'eliminado')}`);
       draw();
       $('h1', root).focus({ preventScroll: true });
     } catch (e) {

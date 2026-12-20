@@ -1,5 +1,6 @@
 import { $, html, mount } from '../lib/html';
 import { icon } from '../lib/icons';
+import { tr } from '../lib/i18n';
 
 const TALL = matchMedia('(max-aspect-ratio: 1/1)');
 
@@ -16,8 +17,8 @@ export function startFilm(stage: HTMLElement, button: HTMLButtonElement): () => 
   let seen = false;
 
   const label = () => {
-    mount(button, html`${icon(video.paused ? 'play' : 'pause')}<span>${video.paused ? 'Vídeo' : 'Pausa'}</span>`);
-    button.setAttribute('aria-label', video.paused ? 'Reproducir el vídeo' : 'Pausar el vídeo');
+    mount(button, html`${icon(video.paused ? 'play' : 'pause')}<span>${video.paused ? tr('Video', 'Vídeo') : tr('Pause', 'Pausa')}</span>`);
+    button.setAttribute('aria-label', video.paused ? tr('Play the video', 'Reproducir el vídeo') : tr('Pause the video', 'Pausar el vídeo'));
   };
   const play = () => {
     // Tras un fallo de red hay que volver a poner la dirección para que lo intente de nuevo.

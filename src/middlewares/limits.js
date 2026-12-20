@@ -1,11 +1,14 @@
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const { ipHeader } = require('../config');
+const { tr, idioma } = require('../lib/http');
+
+const FRENO = tr('Too many attempts. Wait a few minutes and try again', 'Demasiados intentos. Espera unos minutos y vuelve a probar');
 
 const comun = {
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => ipKeyGenerator((ipHeader && req.get(ipHeader)) || req.ip),
-  message: { success: false, message: 'Demasiados intentos. Espera unos minutos y vuelve a probar' },
+  message: (req) => ({ success: false, message: FRENO[idioma(req)] }),
 };
 
 // Solo cuentan los intentos fallidos: frena a quien prueba contraseñas, no a quien entra bien.

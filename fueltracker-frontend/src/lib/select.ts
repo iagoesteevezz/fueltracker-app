@@ -3,6 +3,7 @@
 import '../styles/select.css';
 import { html, mount } from './html';
 import { icon } from './icons';
+import { tr } from './i18n';
 
 interface Item { label: string; index: number; disabled?: boolean; selected?: boolean }
 
@@ -25,7 +26,7 @@ function match<T>(all: T[], text: (x: T) => string, typed: string): T[] {
 }
 
 const nameOf = (el: HTMLSelectElement | HTMLInputElement) =>
-  el.getAttribute('aria-label') ?? el.labels?.[0]?.querySelector('span')?.textContent ?? 'Opciones';
+  el.getAttribute('aria-label') ?? el.labels?.[0]?.querySelector('span')?.textContent ?? tr('Options', 'Opciones');
 
 /** La pieza común: la caja, dónde se coloca y qué opción está señalada. */
 function openList(anchor: HTMLElement, name: string, onPick: (item: Item) => void, onClose: () => void) {
@@ -178,14 +179,14 @@ function openSelect(select: HTMLSelectElement, touch: boolean): void {
     const head = document.createElement('label');
     head.className = 'options__search';
     mount(head, html`${icon('search')}<input type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="${l.list.id}"
-      aria-label="Buscar en ${name.toLowerCase()}" placeholder="Buscar" autocomplete="off" spellcheck="false">`);
+      aria-label="${tr('Search', 'Buscar en')} ${name.toLowerCase()}" placeholder="${tr('Search', 'Buscar')}" autocomplete="off" spellcheck="false">`);
     l.box.prepend(head);
     search = head.querySelector('input')!;
     search.addEventListener('focus', () => l.speakFrom(search!));
     for (const type of ['input', 'change']) search.addEventListener(type, (e) => e.stopPropagation());
     search.addEventListener('input', () => {
       const found = match(all, (o) => o.label, search!.value);
-      l.show(found, search!.value.trim() ? found.findIndex((o) => !o.disabled) : current(found), 'Sin resultados');
+      l.show(found, search!.value.trim() ? found.findIndex((o) => !o.disabled) : current(found), tr('No results', 'Sin resultados'));
     });
   }
   l.show(all, current(all));

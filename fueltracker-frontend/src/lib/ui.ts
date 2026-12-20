@@ -1,4 +1,5 @@
 import { html, mount, $ } from './html';
+import { tr } from './i18n';
 
 let timer = 0;
 
@@ -11,7 +12,7 @@ export function toast(message: string, kind: 'ok' | 'error' = 'ok'): void {
   timer = window.setTimeout(() => el.classList.remove('is-open'), kind === 'error' ? 6000 : 3500);
 }
 
-export const errorText = (e: unknown): string => (e instanceof Error ? e.message : 'Algo ha fallado. Prueba otra vez');
+export const errorText = (e: unknown): string => (e instanceof Error ? e.message : tr('Something went wrong. Try again', 'Algo ha fallado. Prueba otra vez'));
 
 /** Bloquea el botón mientras dura la acción, sin cambiar su tamaño, y enseña el error si lo hay. */
 export async function busy(button: HTMLButtonElement, work: () => Promise<void>, onError = (m: string) => toast(m, 'error')): Promise<void> {
@@ -36,7 +37,7 @@ export function confirmDialog(title: string, text: string, action: string): Prom
       <h2 id="confirm-title">${title}</h2>
       <p>${text}</p>
       <div class="dialog__actions">
-        <button class="button button--quiet" value="no" autofocus>Cancelar</button>
+        <button class="button button--quiet" value="no" autofocus>${tr('Cancel', 'Cancelar')}</button>
         <button class="button button--danger" value="yes">${action}</button>
       </div>
     </form>`);

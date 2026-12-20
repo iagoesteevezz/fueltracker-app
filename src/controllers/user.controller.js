@@ -1,14 +1,14 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { jwtSecret } = require('../config');
-const { HttpError } = require('../lib/http');
+const { HttpError, tr } = require('../lib/http');
 const userModel = require('../models/user.model');
 const { exigirContrasena, contrasenaIncorrecta } = require('../services/password.service');
 
 // Se compara aunque el email no exista, para que el tiempo de respuesta no revele qué cuentas hay.
 const HASH_FALSO = bcrypt.hashSync('cuenta-inexistente', 10);
 
-const EMAIL_REPETIDO = 'Ya hay una cuenta con ese email';
+const EMAIL_REPETIDO = tr('There is already an account with that email', 'Ya hay una cuenta con ese email');
 
 const publico = ({ id, username, email, created_at, password_changed_at, monthly_budget }) =>
   ({ id, username, email, created_at, password_changed_at, monthly_budget });
@@ -23,7 +23,7 @@ const responderUsuario = (res, usuario) => res.json({ success: true, data: { use
 const traducirDuplicado = (error) => {
   if (error.code !== '23505') throw error;
   const esEmail = `${error.constraint} ${error.detail}`.includes('email');
-  throw new HttpError(409, esEmail ? EMAIL_REPETIDO : 'Ese nombre ya está cogido. Prueba con otro');
+  throw new HttpError(409, esEmail ? EMAIL_REPETIDO : tr('That name is taken. Try another', 'Ese nombre ya está cogido. Prueba con otro'));
 };
 
 const registrar = async (req, res) => {
@@ -34,19 +34,19 @@ const registrar = async (req, res) => {
 const login = async (req, res) => {
   const usuario = await userModel.obtenerPorEmail(req.datos.email);
   const correcta = await bcrypt.compare(req.datos.password, usuario?.password_hash ?? HASH_FALSO);
-  if (!usuario || !correcta) throw new HttpError(401, 'Email o contraseña incorrectos');
+  if (!usuario || !correcta) throw new HttpError(401, tr('Wrong email or password', 'Email o contraseña incorrectos'));
   responderSesion(res, 200, usuario);
 };
 
 const obtenerPerfil = async (req, res) => {
   const usuario = await userModel.obtenerPorId(req.user.userId);
-  if (!usuario) throw new HttpError(401, 'Esta cuenta ya no existe');
+  if (!usuario) throw new HttpError(401, tr('This account no longer exists', 'Esta cuenta ya no existe'));
   responderUsuario(res, usuario);
 };
 
 const actualizarPerfil = async (req, res) => {
   const usuario = await userModel.actualizarPerfil(req.user.userId, req.datos).catch(traducirDuplicado);
-  if (!usuario) throw new HttpError(401, 'Esta cuenta ya no existe');
+  if (!usuario) throw new HttpError(401, tr('This account no longer exists', 'Esta cuenta ya no existe'));
   responderUsuario(res, usuario);
 };
 
@@ -72,7 +72,7 @@ const cambiarContrasena = async (req, res) => {
 const cerrarOtrasSesiones = async (req, res) => {
   const usuario = await userModel.cerrarSesiones(req.user.userId, req.user.version);
   // Otra sesión las cerró en este mismo instante, y esta era una de ellas.
-  if (!usuario) throw new HttpError(401, 'Tu sesión ha caducado. Inicia sesión de nuevo');
+  if (!usuario) throw new HttpError(401, tr('Your session has expired. Log in again', 'Tu sesión ha caducado. Inicia sesión de nuevo'));
   res.json({ success: true, data: { token: firmar(usuario) } });
 };
 

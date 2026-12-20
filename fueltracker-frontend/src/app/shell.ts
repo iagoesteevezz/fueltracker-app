@@ -9,16 +9,17 @@ import { mountAccount } from './account';
 import { mountDashboard } from './dashboard';
 import { mountGarage } from './garage';
 import { store } from './store';
+import { tr } from '../lib/i18n';
 
 /** Lo que una pantalla puede pedirle a la barra: cerrar sesión, o repintar la inicial y el tema. */
 export interface Context { leave: () => void; refresh: () => void }
 type View = (root: HTMLElement, ctx: Context) => () => void;
 
 const ROUTES: Record<string, { label: string; view: View }> = {
-  '#/': { label: 'Panel', view: mountDashboard },
-  '#/gasolineras': { label: 'Gasolineras', view: lazyStations },
-  '#/garaje': { label: 'Garaje', view: mountGarage },
-  '#/cuenta': { label: 'Cuenta', view: mountAccount },
+  '#/': { label: tr('Dashboard', 'Panel'), view: mountDashboard },
+  '#/gasolineras': { label: tr('Stations', 'Gasolineras'), view: lazyStations },
+  '#/garaje': { label: tr('Garage', 'Garaje'), view: mountGarage },
+  '#/cuenta': { label: tr('Account', 'Cuenta'), view: mountAccount },
 };
 const TABS = ['#/', '#/gasolineras', '#/garaje'];
 
@@ -26,30 +27,31 @@ const TABS = ['#/', '#/gasolineras', '#/garaje'];
 function lazyStations(root: HTMLElement): () => void {
   let closed = false;
   let stop: (() => void) | null = null;
-  mount(root, html`<p class="loading">Cargando…</p>`);
+  mount(root, html`<p class="loading">${tr('Loading…', 'Cargando…')}</p>`);
   import('./stations')
     .then((m) => { if (!closed) stop = m.mountStations(root); })
-    .catch(() => { if (!closed) mount(root, html`<p class="loading">No se ha podido abrir el mapa. Recarga la página.</p>`); });
+    .catch(() => { if (!closed) mount(root, html`<p class="loading">${tr('The map could not be opened. Reload the page.', 'No se ha podido abrir el mapa. Recarga la página.')}</p>`); });
   return () => { closed = true; stop?.(); };
 }
 
 export function mountApp(root: HTMLElement, onLogout: () => void): () => void {
   const doc = document.documentElement;
+  const title = document.title;
   applyTheme();
 
   mount(root, html`
-    <a class="skip" href="#view">Ir al contenido</a>
+    <a class="skip" href="#view">${tr('Skip to content', 'Ir al contenido')}</a>
     <header class="topbar">
       <i class="topbar__glass" data-glass="5"></i>
       ${logo('#/')}
-      <nav class="tabs" aria-label="Principal">
+      <nav class="tabs" aria-label="${tr('Main', 'Principal')}">
         <i class="tabs__glass" data-glass="5"></i>
         ${TABS.map((path) => html`<a href="${path}">${ROUTES[path].label}</a>`)}
       </nav>
       <div class="topbar__end">
         <button class="icon-button" id="theme"></button>
-        <a class="icon-button topbar__me" href="#/cuenta" aria-label="Cuenta" title="Cuenta">${icon('user')}</a>
-        <button class="icon-button" id="logout" aria-label="Cerrar sesión" title="Cerrar sesión">${icon('exit')}</button>
+        <a class="icon-button topbar__me" href="#/cuenta" aria-label="${tr('Account', 'Cuenta')}" title="${tr('Account', 'Cuenta')}">${icon('user')}</a>
+        <button class="icon-button" id="logout" aria-label="${tr('Log out', 'Cerrar sesión')}" title="${tr('Log out', 'Cerrar sesión')}">${icon('exit')}</button>
       </div>
     </header>
     <main id="view" tabindex="-1"></main>
@@ -65,7 +67,7 @@ export function mountApp(root: HTMLElement, onLogout: () => void): () => void {
 
   const drawTheme = () => {
     const dark = doc.dataset.theme !== 'light';
-    const label = dark ? 'Usar tema claro' : 'Usar tema oscuro';
+    const label = dark ? tr('Use light theme', 'Usar tema claro') : tr('Use dark theme', 'Usar tema oscuro');
     theme.setAttribute('aria-label', label);
     theme.title = label;
     mount(theme, icon(dark ? 'sun' : 'moon'));
@@ -96,7 +98,7 @@ export function mountApp(root: HTMLElement, onLogout: () => void): () => void {
   };
 
   const load = async () => {
-    mount(main, html`<div class="view skeleton" role="status" aria-label="Cargando tus datos"><i></i><i></i><i></i></div>`);
+    mount(main, html`<div class="view skeleton" role="status" aria-label="${tr('Loading your data', 'Cargando tus datos')}"><i></i><i></i><i></i></div>`);
     try {
       await store.load();
       if (disposed) return;
@@ -105,8 +107,8 @@ export function mountApp(root: HTMLElement, onLogout: () => void): () => void {
       route();
     } catch (e) {
       if (disposed) return;
-      mount(main, html`<div class="view empty"><h1>Algo ha fallado</h1><p>${errorText(e)}.</p>
-        <button class="button button--primary">Reintentar</button></div>`);
+      mount(main, html`<div class="view empty"><h1>${tr('Something went wrong', 'Algo ha fallado')}</h1><p>${errorText(e)}.</p>
+        <button class="button button--primary">${tr('Try again', 'Reintentar')}</button></div>`);
       $('button', main).addEventListener('click', () => void load());
     }
   };
@@ -128,7 +130,7 @@ export function mountApp(root: HTMLElement, onLogout: () => void): () => void {
     stopTheme();
     stop?.();
     store.clear();
-    document.title = 'FuelTracker: controla lo que gasta tu coche';
+    document.title = title;
     document.querySelectorAll('dialog').forEach((d) => d.remove());
   };
 }

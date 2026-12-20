@@ -3,7 +3,7 @@
 // que usa la app y se guarda en memoria. El ministerio lo actualiza cada media hora.
 const fs = require('fs/promises');
 const path = require('path');
-const { HttpError } = require('../lib/http');
+const { HttpError, tr } = require('../lib/http');
 
 const URL_API = process.env.FUEL_API_URL
   || 'https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/';
@@ -74,7 +74,7 @@ const cargar = async () => {
   }
   // Con datos antiguos se responde ya y se refresca por detrás.
   if (!cache) await enCurso;
-  if (!cache) throw new HttpError(503, 'El servicio de precios del ministerio no responde. Prueba en unos minutos');
+  if (!cache) throw new HttpError(503, tr('The ministry\'s price service is not responding. Try again in a few minutes', 'El servicio de precios del ministerio no responde. Prueba en unos minutos'));
   return cache;
 };
 

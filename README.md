@@ -55,6 +55,7 @@ Todo cuelga de `/api/v1` y pide `Authorization: Bearer <token>`. Si la contrase�
 - `fueltracker-frontend/logo/`: originales del logo. La web lo dibuja desde `src/lib/logo.ts`, y los iconos de la pestaña están en `public/`.
 - `fueltracker-frontend/film/`: la escena 3D con la que se renderizó ese vídeo. No se publica; para repetirlo, `render.mjs`.
 - `fueltracker-frontend/src/app/`: panel, gasolineras y garaje.
+- `fueltracker-frontend/src/lib/i18n.ts`: idiomas. La web sale en inglés y se puede cambiar a español. Cada texto lleva los dos juntos, `tr('Save', 'Guardar')`; las páginas largas están en `src/info/pages.en.ts` y `pages.es.ts`. La API contesta según `Accept-Language`.
 - `fueltracker-frontend/src/lib/glass.ts`: cristal líquido. Cualquier elemento con `data-glass="desenfoque"` lo recibe. La refracción solo se ve en Chrome y Edge; los demás muestran cristal esmerilado.
 
 `npm test` prueba la API. Las licencias de los modelos y las tipografías están en [CREDITS.md](CREDITS.md).

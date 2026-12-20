@@ -1,12 +1,9 @@
 import { MODELS } from '../data/models';
 import { AUTHOR, REPO } from '../lib/footer';
 import { html, type SafeHtml } from '../lib/html';
+import { ask, ISSUES, mail, out } from './parts';
 
-const out = (url: string, text: string) => html`<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
-const ask = (question: string, answer: SafeHtml) => html`<details><summary>${question}</summary><div>${answer}</div></details>`;
-const ISSUES = `${REPO}/issues`;
 const LICENSE = 'https://creativecommons.org/licenses/by/4.0/deed.es';
-const mail = html`<a href="mailto:${AUTHOR.email}">${AUTHOR.email}</a>`;
 const updated = html`<p class="info__date">Última actualización: 20 de diciembre de 2026</p>`;
 
 export const PAGES: Record<string, SafeHtml> = {
@@ -92,7 +89,7 @@ export const PAGES: Record<string, SafeHtml> = {
     <h2>Qué queda en tu navegador</h2>
     <dl class="info__list">
       <div><dt>Sesión</dt><dd>La clave que te mantiene dentro. Caduca a los 7 días y se borra al cerrar sesión.</dd></div>
-      <div><dt>Preferencias</dt><dd>Tema claro u oscuro, coche elegido, provincia y combustible.</dd></div>
+      <div><dt>Preferencias</dt><dd>Idioma, tema claro u oscuro, coche elegido, provincia y combustible.</dd></div>
       <div><dt>Favoritas</dt><dd>Las gasolineras que marcas.</dd></div>
     </dl>
     <h2>Cómo borrarlo</h2>

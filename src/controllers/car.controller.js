@@ -1,4 +1,4 @@
-const { HttpError, leerId } = require('../lib/http');
+const { HttpError, leerId, tr } = require('../lib/http');
 const carModel = require('../models/car.model');
 
 const crearCoche = async (req, res) => {
@@ -11,14 +11,14 @@ const obtenerCoches = async (req, res) => {
 };
 
 const actualizarCoche = async (req, res) => {
-  const data = await carModel.actualizar(leerId(req.params.id, 'ID de coche'), req.user.userId, req.datos);
-  if (!data) throw new HttpError(404, 'Coche no encontrado');
+  const data = await carModel.actualizar(leerId(req.params.id), req.user.userId, req.datos);
+  if (!data) throw new HttpError(404, tr('Car not found', 'Coche no encontrado'));
   res.json({ success: true, data });
 };
 
 const eliminarCoche = async (req, res) => {
-  const eliminado = await carModel.eliminar(leerId(req.params.id, 'ID de coche'), req.user.userId);
-  if (!eliminado) throw new HttpError(404, 'Coche no encontrado');
+  const eliminado = await carModel.eliminar(leerId(req.params.id), req.user.userId);
+  if (!eliminado) throw new HttpError(404, tr('Car not found', 'Coche no encontrado'));
   res.status(204).end();
 };
 

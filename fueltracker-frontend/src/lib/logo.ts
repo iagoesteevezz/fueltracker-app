@@ -1,4 +1,5 @@
 import { html, SafeHtml } from './html';
+import { tr } from './i18n';
 
 // De fueltracker-frontend/logo/, sin el margen. El indicador usa --mark y las letras el color del texto: cambia solo con el tema.
 const SVG = '<svg viewBox="5 12 277 40" aria-hidden="true"><path fill="var(--mark)" d="M5.80 47.53 A27 27 0 0 1 11.62 23.29 L16.91 27.88 A20 20 0 0 0 12.59 45.84 Z M16.13 19.16 A27 27 0 0 1 40.34 15.32 L38.18 21.98 A20 20 0 0 0 20.24 24.82 Z M28 40 L55 16 L40 48 L29 48 Z"/>'
@@ -16,4 +17,4 @@ const SVG = '<svg viewBox="5 12 277 40" aria-hidden="true"><path fill="var(--mar
   + '<path transform="translate(9009 0)" d="M78 0V1760H618Q753 1760 822.0 1698.5Q891 1637 914.5 1526.5Q938 1416 938 1267Q938 1123 901.5 1037.0Q865 951 764 918Q847 901 880.5 835.5Q914 770 914 666V0H567V689Q567 766 535.5 784.5Q504 803 434 803V0ZM436 1108H521Q594 1108 594 1267Q594 1370 578.0 1402.0Q562 1434 518 1434H436Z"/>'
   + '</g></svg>';
 
-export const logo = (href: string): SafeHtml => html`<a class="logo" href="${href}" aria-label="FuelTracker, inicio">${new SafeHtml(SVG)}</a>`;
+export const logo = (href: string): SafeHtml => html`<a class="logo" href="${href}" aria-label="${tr('FuelTracker, home', 'FuelTracker, inicio')}">${new SafeHtml(SVG)}</a>`;

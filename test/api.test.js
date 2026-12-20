@@ -23,7 +23,7 @@ let servidor; let base;
 const api = async (metodo, ruta, cuerpo, token) => {
   const r = await fetch(base + ruta, {
     method: metodo,
-    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
+    headers: { 'Content-Type': 'application/json', 'Accept-Language': 'es', ...(token && { Authorization: `Bearer ${token}` }) },
     body: cuerpo ? JSON.stringify(cuerpo) : undefined,
   });
   const t = await r.text();
@@ -123,7 +123,7 @@ test('gasolineras por radio y por provincia', async () => {
 });
 
 test('JSON roto y rutas desconocidas responden 400 y 404', async () => {
-  const r = await fetch(`${base}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{mal' });
+  const r = await fetch(`${base}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept-Language': 'es' }, body: '{mal' });
   assert.equal(r.status, 400);
   assert.equal((await api('GET', '/nada')).status, 404);
 });

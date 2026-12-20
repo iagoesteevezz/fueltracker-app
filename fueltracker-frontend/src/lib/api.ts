@@ -1,3 +1,4 @@
+import { lang, tr } from './i18n';
 export interface User {
   id: number; username: string; email: string;
   created_at: string | null; password_changed_at: string | null; monthly_budget: number | null;
@@ -56,6 +57,7 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
       method,
       signal,
       headers: {
+        'Accept-Language': lang,
         ...(body !== undefined && { 'Content-Type': 'application/json' }),
         ...(token && { Authorization: `Bearer ${token}` }),
       },
@@ -63,7 +65,7 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
     });
   } catch (e) {
     if (signal?.aborted) throw e;
-    throw new Error('No hay conexión con el servidor. Comprueba tu red y prueba otra vez');
+    throw new Error(tr('Cannot reach the server. Check your connection and try again', 'No hay conexión con el servidor. Comprueba tu red y prueba otra vez'));
   } finally {
     clearTimeout(slow);
   }
@@ -71,7 +73,7 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
   const json = await res.json().catch(() => null);
   if (!res.ok || !json) {
     if (res.status === 401 && token) dispatchEvent(new Event(EXPIRED));
-    throw new Error(json?.message ?? 'El servidor no responde. Prueba en unos minutos');
+    throw new Error(json?.message ?? tr('The server is not responding. Try again in a few minutes', 'El servidor no responde. Prueba en unos minutos'));
   }
   return json as T;
 }

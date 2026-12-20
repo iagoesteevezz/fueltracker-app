@@ -70,6 +70,13 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 /* Las tildes en mayúscula necesitan ese interlineado: con menos, chocan con la línea de arriba. */
 .title { font: 400 clamp(3.5rem, 9.6vw, 10rem)/1.13 var(--display); letter-spacing: -.015em; text-transform: uppercase; }
 .heading { font: 400 2.25rem/1.15 var(--display); text-transform: uppercase; }
+/* Cambio de idioma: en las cabeceras, el otro; en el pie, los dos. */
+.lang-toggle, .languages button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.lang-toggle { min-width: 2.75rem; min-height: 2.75rem; padding: 0 .5rem; font: 400 1.125rem/1 var(--display); }
+.languages { display: flex; gap: 1rem; }
+.languages button { padding: .2rem 0; }
+.languages button[aria-pressed='true'] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 2px; text-underline-offset: .3em; }
+@media (hover: hover) { .lang-toggle:hover, .languages button:hover { color: var(--mark); } }
 .logo { display: inline-flex; flex: none; padding-block: .5rem; margin-block: -.5rem; }
 .logo svg { display: block; width: auto; height: 1.3rem; }
 .icon { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: miter; }

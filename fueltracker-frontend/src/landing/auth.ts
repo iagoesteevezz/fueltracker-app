@@ -2,12 +2,13 @@ import { api, session } from '../lib/api';
 import { $, html, mount } from '../lib/html';
 import { icon } from '../lib/icons';
 import { busy, closeOnBackdrop } from '../lib/ui';
+import { tr } from '../lib/i18n';
 
 type Mode = 'login' | 'register';
 
 const TEXT = {
-  login: { title: 'Hola de nuevo', submit: 'Entrar', other: 'Crear cuenta' },
-  register: { title: 'Crear cuenta', submit: 'Crear cuenta', other: 'Ya tengo cuenta' },
+  login: { title: tr('Welcome back', 'Hola de nuevo'), submit: tr('Log in', 'Entrar'), other: tr('Create account', 'Crear cuenta') },
+  register: { title: tr('Create account', 'Crear cuenta'), submit: tr('Create account', 'Crear cuenta'), other: tr('I have an account', 'Ya tengo cuenta') },
 };
 
 export function mountAuth(onSession: () => void) {
@@ -23,16 +24,16 @@ export function mountAuth(onSession: () => void) {
     const isNew = mode === 'register';
     mount(dialog, html`
       <form novalidate>
-        <button class="icon-button auth__close" type="button" aria-label="Cerrar">${icon('close')}</button>
+        <button class="icon-button auth__close" type="button" aria-label="${tr('Close', 'Cerrar')}">${icon('close')}</button>
         <h2 id="auth-title">${t.title}</h2>
-        ${isNew && html`<label class="field"><span>Nombre</span>
+        ${isNew && html`<label class="field"><span>${tr('Name', 'Nombre')}</span>
           <input name="username" autocomplete="nickname" required minlength="2" maxlength="50"></label>`}
         <label class="field"><span>Email</span>
           <input name="email" type="email" autocomplete="email" required maxlength="100" value="${email}"></label>
-        <label class="field"><span>Contraseña</span>
+        <label class="field"><span>${tr('Password', 'Contraseña')}</span>
           <input name="password" type="password" required autocomplete="${isNew ? 'new-password' : 'current-password'}"
             ${isNew && html`minlength="8" aria-describedby="password-hint"`}>
-          ${isNew && html`<small id="password-hint">Mínimo 8 caracteres</small>`}</label>
+          ${isNew && html`<small id="password-hint">${tr('At least 8 characters', 'Mínimo 8 caracteres')}</small>`}</label>
         <p class="form-error" role="alert" hidden></p>
         <button class="button button--primary button--large" type="submit"><i>${icon('right')}</i><span>${t.submit}</span></button>
         <p class="auth__swap"><button type="button" class="link">${t.other}</button></p>
@@ -74,9 +75,9 @@ export function mountAuth(onSession: () => void) {
 }
 
 function explain(input: HTMLInputElement): string {
-  const label = { username: 'tu nombre', email: 'tu email', password: 'una contraseña' }[input.name];
-  if (input.validity.valueMissing) return `Escribe ${label}`;
-  if (input.name === 'email') return 'Ese email no parece completo. Ejemplo: nombre@correo.es';
-  if (input.name === 'password') return 'La contraseña necesita al menos 8 caracteres';
-  return 'El nombre necesita al menos 2 caracteres';
+  const label = { username: tr('your name', 'tu nombre'), email: tr('your email', 'tu email'), password: tr('a password', 'una contraseña') }[input.name];
+  if (input.validity.valueMissing) return `${tr('Enter', 'Escribe')} ${label}`;
+  if (input.name === 'email') return tr('That email looks incomplete. Example: name@mail.com', 'Ese email no parece completo. Ejemplo: nombre@correo.es');
+  if (input.name === 'password') return tr('The password needs at least 8 characters', 'La contraseña necesita al menos 8 caracteres');
+  return tr('The name needs at least 2 characters', 'El nombre necesita al menos 2 caracteres');
 }

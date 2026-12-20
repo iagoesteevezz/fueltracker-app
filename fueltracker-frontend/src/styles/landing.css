@@ -4,7 +4,8 @@
 }
 .masthead nav { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; }
 .masthead nav a, .masthead__login { padding: .9rem .25rem; text-decoration: none; }
-.masthead__login { justify-self: end; border: 0; background: none; text-transform: inherit; }
+.masthead__end { display: flex; align-items: center; justify-self: end; gap: .5rem; }
+.masthead__login { border: 0; background: none; text-transform: inherit; }
 @media (hover: hover) { .masthead nav a:hover, .masthead__login:hover { color: var(--yellow); } }
 
 main { position: relative; }

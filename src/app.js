@@ -2,6 +2,7 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const { corsOrigins, trustProxy } = require('./config');
+const { tr, idioma } = require('./lib/http');
 
 const app = express();
 app.disable('x-powered-by');
@@ -34,7 +35,8 @@ app.use(express.static(DIST, {
 }));
 
 app.use((req, res) => {
-  res.status(404).json({ success: false, message: `Ruta no encontrada: ${req.method} ${req.path}` });
+  const message = tr('Route not found', 'Ruta no encontrada')[idioma(req)];
+  res.status(404).json({ success: false, message: `${message}: ${req.method} ${req.path}` });
 });
 
 // Manejador global. Los 4 argumentos son obligatorios para que Express lo reconozca.
@@ -42,10 +44,11 @@ app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   const status = err.status >= 400 && err.status < 600 ? err.status : 500;
   if (status === 500) console.error(`[${req.method} ${req.path}]`, err);
-  let { message } = err;
-  if (status === 500) message = 'Algo ha fallado en el servidor. Prueba de nuevo';
-  else if (err.type === 'entity.parse.failed') message = 'El cuerpo de la petición no es JSON válido';
-  return res.status(status).json({ success: false, message, errors: err.errors });
+  let texto = err.texto || tr(err.message, err.message);
+  if (status === 500) texto = tr('Something went wrong on the server. Try again', 'Algo ha fallado en el servidor. Prueba de nuevo');
+  else if (err.type === 'entity.parse.failed') texto = tr('The request body is not valid JSON', 'El cuerpo de la petición no es JSON válido');
+  const lengua = idioma(req);
+  return res.status(status).json({ success: false, message: texto[lengua], errors: err.errors?.map((e) => e[lengua]) });
 });
 
 module.exports = app;

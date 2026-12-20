@@ -1,6 +1,7 @@
 .skip { position: fixed; z-index: 1100; top: .75rem; left: .75rem; padding: .7rem 1.25rem; border-radius: var(--radius); background: var(--yellow); color: var(--night); translate: 0 -200%; }
 .skip:focus { translate: 0; }
 .info-bar { display: flex; align-items: center; justify-content: space-between; padding: 1rem var(--gutter); border-bottom: 1px solid var(--line); }
+.info-bar__end { display: flex; align-items: center; gap: .5rem; }
 .info { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 2rem 4rem; padding: clamp(2.5rem, 8vh, 5rem) var(--gutter) clamp(5rem, 14vh, 9rem); }
 .info__nav ul { position: sticky; top: 2rem; }
 .info__nav a { display: inline-block; padding: .45rem 0; color: var(--muted); text-decoration: none; }

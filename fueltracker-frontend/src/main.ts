@@ -7,6 +7,7 @@ import { EXPIRED, session, wake, WAKING } from './lib/api';
 import { startGlass } from './lib/glass';
 import { startSelects } from './lib/select';
 import { toast } from './lib/ui';
+import { startLanguage, tr } from './lib/i18n';
 
 let unmount: (() => void) | null = null;
 let turn = 0;
@@ -44,14 +45,14 @@ function leave(): void {
 addEventListener(EXPIRED, () => {
   if (!session.token) return;
   leave();
-  toast('Tu sesión ha caducado. Vuelve a iniciar sesión', 'error');
+  toast(tr('Your session has expired. Log in again', 'Tu sesión ha caducado. Vuelve a iniciar sesión'), 'error');
 });
 
 let warned = false;
 addEventListener(WAKING, () => {
   if (warned) return;
   warned = true;
-  toast('El servidor se está despertando. Puede tardar un minuto');
+  toast(tr('The server is waking up. It can take a minute', 'El servidor se está despertando. Puede tardar un minuto'));
 });
 
 // Se registra antes que la de la aplicación: al salir de ella, su escucha ya no llega a actuar.
@@ -65,6 +66,7 @@ addEventListener('hashchange', (e) => {
   void start();
 });
 
+startLanguage();
 wake();
 startGlass();
 startSelects();
