@@ -1,5 +1,10 @@
 # FuelTracker
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="fueltracker-frontend/logo/fueltracker-fondo-oscuro.svg">
+  <img src="fueltracker-frontend/logo/fueltracker-fondo-claro.svg" alt="" width="354">
+</picture>
+
 Apunta los repostajes de tu coche, mira cuánto gastas y encuentra la gasolinera más barata.
 
 ## Empezar
@@ -47,6 +52,7 @@ Todo cuelga de `/api/v1` y pide `Authorization: Bearer <token>`. Si la contrase�
 
 - `src/`: API (Express y PostgreSQL). Las migraciones están en `src/db/migrations/`.
 - `fueltracker-frontend/src/landing/`: portada, con el vídeo del garaje de `public/video/`.
+- `fueltracker-frontend/logo/`: originales del logo. La web lo dibuja desde `src/lib/logo.ts`, y los iconos de la pestaña están en `public/`.
 - `fueltracker-frontend/film/`: la escena 3D con la que se renderizó ese vídeo. No se publica; para repetirlo, `render.mjs`.
 - `fueltracker-frontend/src/app/`: panel, gasolineras y garaje.
 - `fueltracker-frontend/src/lib/glass.ts`: cristal líquido. Cualquier elemento con `data-glass="desenfoque"` lo recibe. La refracción solo se ve en Chrome y Edge; los demás muestran cristal esmerilado.

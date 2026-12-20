@@ -1,6 +1,6 @@
 import { html, SafeHtml } from './html';
 
-// De FuelTracker-logo/, sin el margen. El indicador usa --mark y las letras el color del texto: cambia solo con el tema.
+// De fueltracker-frontend/logo/, sin el margen. El indicador usa --mark y las letras el color del texto: cambia solo con el tema.
 const SVG = '<svg viewBox="5 12 277 40" aria-hidden="true"><path fill="var(--mark)" d="M5.80 47.53 A27 27 0 0 1 11.62 23.29 L16.91 27.88 A20 20 0 0 0 12.59 45.84 Z M16.13 19.16 A27 27 0 0 1 40.34 15.32 L38.18 21.98 A20 20 0 0 0 20.24 24.82 Z M28 40 L55 16 L40 48 L29 48 Z"/>'
   + '<g fill="currentColor" transform="matrix(0.02120536 0 0 -0.02120536 70.34598 50.66071)">'
   + '<path transform="translate(0 0)" d="M78 0V1760H782V1417H432V1137H764V798H432V0Z"/>'
