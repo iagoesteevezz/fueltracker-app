@@ -17,7 +17,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGIN
-        value: https://iagoestevez.com
+        value: https://iagoestevez.com,https://fueltracker-app.iagoestevez.com
       - key: TRUST_PROXY
         value: "1"
       - key: CLIENT_IP_HEADER
