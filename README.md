@@ -26,7 +26,7 @@ npm run build
 npm start           # la API sirve también la web ya compilada
 ```
 
-Al subir a `main`, GitHub compila la web y la publica en https://iagoestevez.com/fueltracker-app/. GitHub Pages no ejecuta la API, que va en Render:
+Al subir a `main`, GitHub compila la web y la publica en https://fueltracker-app.iagoestevez.com/. GitHub Pages no ejecuta la API, que va en Render:
 
 1. En Render, **New > Blueprint** y elige este repositorio. `render.yaml` trae la configuración; solo pide `DATABASE_URL`.
 2. En GitHub, crea la variable de Actions `API_URL` con la dirección que da Render y vuelve a lanzar la publicación.
